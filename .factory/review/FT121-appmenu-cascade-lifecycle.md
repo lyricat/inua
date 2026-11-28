@@ -1,7 +1,7 @@
 ---
 source: pr #109
 branch: factory/FT121-appmenu-cascade-lifecycle
-round: 0
+round: 1
 ---
 # fix(appmenu): manage cascading popup lifecycle and dismissal
 
@@ -32,3 +32,19 @@ notes:
 - UI not checked by eye; live Wayfire/Firefox behavior not verified. make i18n scratch-copy check was blocked by the sandbox; no new strings were identified.
 - Installs: none beyond restoring pinned dependencies. Tool harness wrote outside the run directory under /tmp/claude-995 and its own Claude tool-results storage; no user session was modified.
 - Round 0 of max_rounds 3: returning to new/ for the first factory fix build.
+
+## factory · plan · 2026-11-29 01:30
+Behaviour: hover switches eligible top-level submenus once per transition while a menu is open; pending slow reads are preserved. Leaf actions run only on click. Empty, invalid and disabled entries do nothing; close/rebuild resets tracking.
+Scope: appmenu hover deduplication and related cascade lifecycle/ownership fixes from the review; no compositor capability redesign or unrelated changes.
+Decisions: share eligibility and deduplication between GTK enter and pointer polling; never send hover through leaf activation, nor focus another window on hover. Release GTK getter references and defer submenu detach until after closed signals.
+Checking: regressions for repeated hover during delayed reads, no leaf activation, child lifetime and self-close cleanup; make test; Broadway cascade tests; make i18n before Go commits. Live compositor UI requires separate manual checking.
+
+## factory · 2026-11-29 01:30
+Fix round 1 built and pushed at 8367836bd7433c968f13341e0052ac85fcb18543.
+Commits: dd73f17f (cascade lifetime and sibling dismissal), 8367836b (hover-only submenu switching).
+Fixed P1: repeated pointer polls no longer invoke clicks, repeat destructive leaf actions or invalidate slow submenu reads. GTK and polling share eligibility/deduplication; pending reads survive repeated hover. Also addressed constructor references, self-closed child state, leaf hover sibling dismissal and getter ownership from review notes.
+Tests: make test passed independently on final HEAD (18 Python session tests, go vet ./..., go test -race ./...). Coder also ran Broadway TestAppMenuCascade and TestCascadeLifecycle, confirmed they were not skipped, and mutation-checked regressions. make i18n ran before each Go commit; catalogs unchanged. Branch already contains current origin/master; no merge needed. Worktree clean; no forbidden paths changed.
+Verification setup: an initial manager test attempt used symlinked module files, rejected by go:embed; rerunning with real copied modules passed. This was a test environment error, not a code failure.
+Installs: none. UI not checked by eye; live Hyprland, Wayfire, niri and Firefox and nested compositor behaviour remain unverified. GTK retains an extra root reference after focusable children in a plain-GTK probe too; tests do not assert root destruction.
+Outside paths: coder tool-results storage under its own user configuration; no new top-level /tmp paths observed. No user session modified.
+Moved new/ → review/ for review of round 1.
