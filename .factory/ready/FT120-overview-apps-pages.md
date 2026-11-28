@@ -42,3 +42,16 @@ PR description (untrusted source text):
 > ### Compact workspace chooser
 > 
 > ![Compact Overview](https://raw.githubusercontent.com/iamcheyan/inua/79ca7ae18779db542326efb97c4334265eea4157/docs/evidence/overview-app-pages/compact.png)
+
+
+## factory · review · 2026-11-29 00:33
+head: 8f5d8ebf5a60d8b6b50ef94f8bc4d05b2c024e2b
+verdict: pass
+notes:
+- [P2] internal/ui/dock.go:502: tagged dock payloads break Apps widget drops. The widget still passes the full payload to ByID at internal/ui/widgets.go:182-184. Example: dragging firefox now looks up app:firefox instead of firefox and rejects the drop. Strip the app: tag in the widget handler while preserving its plain-ID tile payloads.
+- [P3] internal/ui/shell.go:1132: sample niri and Wayfire Super+Tab bindings call overview toggle, which now opens the full app grid rather than the compact workspace chooser. Example: Mod+Tab using config/niri/config.kdl opens full mode. Provide compact toggle support and update these bindings.
+- [P3] ui/style.css:2496: max-width is unsupported by GTK CSS. Parsing with GTK 4.22 reports No property named max-width; master parses without this error. Remove it and use a supported layout constraint if needed.
+
+Scope: origin/master...HEAD, base 88a99286c7e0b783f8a84bc7d5cce943775f785f; reviewed by Claude Code. Branch merges cleanly with base. No P0/P1 findings; factory policy permits ready/ with the above non-blocking findings.
+Validation: make test passed (exit 0): 18 session-script tests, go vet ./..., and go test -race ./... (117 packages passed, 32 without tests). Tests used throwaway HOME and XDG/cache directories. Translation extraction in a scratch copy matched committed catalogs. No installs requiring reporting; no tracked files changed during review.
+Not checked: UI not checked by eye; no nested compositor or physical cross-monitor drag-and-drop exercised. Launch-after-drop was traced, not exercised; compositor/app reuse controls final placement.
