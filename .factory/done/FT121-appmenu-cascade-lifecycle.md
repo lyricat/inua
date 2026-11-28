@@ -61,3 +61,14 @@ notes:
 - UI not checked by eye. Real input/autohide behaviour, live Hyprland/Wayfire/niri/Firefox, pointer-poll coordinates with other layer reservations, and enter-event delivery without compositor.Pointer remain unverified.
 - Installs: none; pinned modules restored into throwaway caches. Harness output outside run directory under its own temporary/tool-results storage; no new top-level temporary paths observed. No user session modified.
 - Round 1 of max_rounds 3: moved review/ → ready/; not merged or shipped.
+
+## factory · 2026-11-29 07:32
+Shipped ready/ → done/ at the owner’s request.
+Merge commit: ab5e7f3a3f26973973e69396026e43f728afd1f7
+Release tag: v0.1.44 (master d4e0e283e0803cba67f647295b7cdac4dc58241c).
+Merged in order FT120, FT121, FT122; no additional inter-item dependencies identified and no conflicts. Reviewed branch heads were unchanged.
+Verification: make test passed after each merge and again on combined master: 18 Python session tests, go vet ./..., CGO_ENABLED=1 go test -race ./...; final 118 packages passed, 31 without test files. make i18n ran after every merge; generated catalogs unchanged. No Blueprint layouts changed, so make generate was not required. Forbidden paths unchanged; worktree clean.
+Publication: master and annotated tag pushed atomically and verified on origin. Initial credential-helper request lacked repository path; the single retry used per-command credential.useHttpPath=true and succeeded.
+GitHub PR #109: already merged automatically by the master push; verified MERGED. No additional owner-linked issues identified. Branch retained: clean is not enabled in factory.toml (default merge, tag, push).
+Installs: none. UI not checked by eye; existing review notes and unverified live input/compositor behaviour remain applicable. No running user session was modified.
+Verification environment: an initial merge command inside throwaway HOME could not find git identity and made no changes. Reissued using existing git identity, then all remaining verification passed.
