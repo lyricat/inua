@@ -184,6 +184,7 @@ type shellUI struct {
 	onTrayMenuClosed       func(gtk.Popover)
 	onAppMenuClicked       func(gtk.Button)
 	onAppMenuHover         func(gtk.EventControllerMotion, float64, float64)
+	onAppMenuLeave         func(gtk.EventControllerMotion)
 	onAppTitle             func(gtk.Button)
 	onLauncherRight        func(gtk.GestureClick, int32, float64, float64)
 	onAppMenuClosed        func(gtk.Popover)

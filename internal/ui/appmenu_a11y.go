@@ -116,6 +116,7 @@ func (s *shellUI) showA11yMenu(b *bar, i int, w *gtk.Widget) {
 	pid := b.appMenuPID
 	s.appmenu.menuRequest++
 	request := s.appmenu.menuRequest
+	s.appmenu.reading = w.GoPointer()
 	w.Ref()
 	go func() {
 		var entries []appmenu.Entry
@@ -127,6 +128,9 @@ func (s *shellUI) showA11yMenu(b *bar, i int, w *gtk.Widget) {
 		}
 		gtkx.Post(func() {
 			defer w.Unref()
+			if s.appmenu.menuRequest == request {
+				s.appmenu.reading = 0
+			}
 			if err != nil {
 				log.Printf("appmenu open %q: %v", entry.Label, err)
 				return
@@ -136,12 +140,13 @@ func (s *shellUI) showA11yMenu(b *bar, i int, w *gtk.Widget) {
 				return
 			}
 			s.closeAppMenu()
-			pop := uikit.NewCascadeMenu(items)
+			pop := uikit.NewSideMenu(items, uikit.Below)
 			pop.SetParent(w)
 			pop.ConnectClosed(&s.onAppMenuClosed)
 			pop.Unref()
 			pop.Popup()
 			s.appmenu.menu = pop
+			s.trackAppMenu()
 		})
 	}()
 }

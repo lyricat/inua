@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"time"
 
+	"codeberg.org/puregotk/puregotk/v4/glib"
+	"codeberg.org/puregotk/puregotk/v4/graphene"
 	"codeberg.org/puregotk/puregotk/v4/gtk"
 
 	"github.com/lyricat/inua/internal/appmenu"
@@ -33,6 +35,11 @@ type appMenuState struct {
 	pendingID      int32
 	pendingLabel   string
 	pendingSeq     uint64
+	tracking       bool    // the pointer poll runs (trackAppMenu)
+	querying       bool    // a poll's pointer question is out
+	hovered        uintptr // the bar menu button the pointer is on, as last seen
+	reading        uintptr // the button whose menu is being read (menuRequest)
+	onTrack        glib.SourceFunc
 }
 
 // appMenuSearch is a bar's search for the menu its window published:
@@ -371,6 +378,8 @@ func (s *shellUI) renderAppMenu(b *bar, entries []appmenu.Entry) {
 		return
 	}
 	gtkx.Clear(&b.appMenu)
+	// New buttons may take the old ones' addresses.
+	s.appmenu.hovered, s.appmenu.reading = 0, 0
 	for _, t := range b.appMenuTop {
 		btn := gtk.NewButton()
 		btn.SetLabel(t.label)
@@ -380,6 +389,7 @@ func (s *shellUI) renderAppMenu(b *bar, entries []appmenu.Entry) {
 		btn.ConnectClicked(&s.onAppMenuClicked)
 		motion := gtk.NewEventControllerMotion()
 		motion.ConnectEnter(&s.onAppMenuHover)
+		motion.ConnectLeave(&s.onAppMenuLeave)
 		btn.AddController(&motion.EventController)
 		gtkx.Append(&b.appMenu, &btn.Widget)
 	}
@@ -417,6 +427,34 @@ func appMenuTops(entries []appmenu.Entry) []appMenuTop {
 }
 
 func (s *shellUI) bindAppMenuHandlers() {
+	s.appmenu.onTrack = func(_ uintptr) bool {
+		if s.appmenu.menu == nil || !s.appmenu.menu.GetVisible() {
+			s.appmenu.tracking = false
+			return false
+		}
+		pointer, ok := s.comp.(compositor.Pointer)
+		if !ok {
+			s.appmenu.tracking = false
+			return false
+		}
+		if s.appmenu.querying {
+			return true
+		}
+		s.appmenu.querying = true
+		menu := s.appmenu.menu.GoPointer()
+		go func() {
+			ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+			defer cancel()
+			x, y, err := pointer.CursorPos(ctx)
+			gtkx.Post(func() {
+				s.appmenu.querying = false
+				if err == nil && s.appmenu.menu != nil && s.appmenu.menu.GoPointer() == menu {
+					s.trackAppMenuHover(x, y)
+				}
+			})
+		}()
+		return true
+	}
 	s.onAppAboutClose = closeAppAbout
 	s.onAppTitle = func(btn gtk.Button) {
 		for _, b := range s.bars {
@@ -443,7 +481,7 @@ func (s *shellUI) bindAppMenuHandlers() {
 			if len(items) == 0 {
 				return
 			}
-			pop := uikit.NewCascadeMenu(items)
+			pop := uikit.NewSideMenu(items, uikit.Below)
 			pop.SetParent(&b.appButton.Widget)
 			pop.Unref()
 			pop.Popup()
@@ -452,21 +490,22 @@ func (s *shellUI) bindAppMenuHandlers() {
 		}
 	}
 	s.onAppMenuHover = func(c gtk.EventControllerMotion, _, _ float64) {
-		w := c.GetWidget()
-		pop := s.appmenu.menu
-		if w == nil || pop == nil || !pop.GetVisible() {
-			return
+		if w := c.GetWidget(); w != nil {
+			s.hoverAppMenu(w)
+			w.Unref()
 		}
-		anchor := pop.GetParent()
-		if anchor == nil || anchor.GoPointer() == w.GoPointer() || anchor.GetParent() == nil || w.GetParent() == nil || anchor.GetParent().GoPointer() != w.GetParent().GoPointer() {
-			return
+	}
+	s.onAppMenuLeave = func(c gtk.EventControllerMotion) {
+		if w := c.GetWidget(); w != nil {
+			if s.appmenu.hovered == w.GoPointer() {
+				s.appmenu.hovered = 0
+			}
+			w.Unref()
 		}
-		btn := gtk.ButtonNewFromInternalPtr(w.GoPointer())
-		s.onAppMenuClicked(*btn)
 	}
 	s.onAppMenuClicked = func(btn gtk.Button) {
 		if pop := s.appmenu.menu; pop != nil && pop.GetVisible() {
-			if anchor := pop.GetParent(); anchor != nil && anchor.GoPointer() == btn.GoPointer() {
+			if _, anchor := s.openAppMenuAt(); anchor == btn.GoPointer() {
 				s.closeAppMenu()
 				return
 			}
@@ -479,6 +518,7 @@ func (s *shellUI) bindAppMenuHandlers() {
 		if parent == nil {
 			return
 		}
+		parent.Unref() // only its address is compared
 		for _, b := range s.bars {
 			// The buttons of a bar's menu are its box's children; another
 			// bar's menu may have a button with the same index.
@@ -509,7 +549,13 @@ func (s *shellUI) bindAppMenuHandlers() {
 				go func(id string) {
 					ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 					defer cancel()
-					if err := s.comp.FocusWindow(ctx, id); err != nil {
+					var err error
+					if quiet, ok := s.comp.(compositor.QuietFocuser); ok {
+						err = quiet.FocusWindowQuietly(ctx, id)
+					} else {
+						err = s.comp.FocusWindow(ctx, id)
+					}
+					if err != nil {
 						log.Printf("appmenu: focus window: %v", err)
 						gtkx.Post(func() {
 							if s.appmenu.pendingWindow == id && s.appmenu.pendingSeq == seq {
@@ -524,29 +570,18 @@ func (s *shellUI) bindAppMenuHandlers() {
 			if b.appMenuReg.Whole && b.appMenuLoading {
 				return
 			}
-			if b.appMenuSystem {
-				s.showSystemMenu(i, &btn.Widget)
+			if appMenuOpens(b, i) {
+				s.showAppMenuEntry(b, i, &btn.Widget)
 				return
 			}
 			entry := b.appMenuEntries[i]
-			submenu := entry.Submenu || len(entry.Children) > 0
-			if b.appMenuReg == (appmenu.Registration{}) {
-				switch {
-				case b.appMenuA11y && (submenu || appmenu.Fillable(entry)):
-					s.showA11yMenu(b, i, &btn.Widget)
-				case b.appMenuA11y:
-					s.activateA11yEntry(b.appMenuPID, entry)
-				case submenu:
-					s.showPackedMenu(b, i, &btn.Widget)
-				default:
-					s.activatePackedEntry(entry)
-				}
-				return
-			}
-			if submenu {
-				s.showAppMenu(b, b.appMenuReg, entry, &btn.Widget)
-			} else {
+			switch {
+			case b.appMenuReg != (appmenu.Registration{}):
 				s.activateAppMenu(b, b.appMenuReg, entry.ID)
+			case b.appMenuA11y:
+				s.activateA11yEntry(b.appMenuPID, entry)
+			default:
+				s.activatePackedEntry(entry)
 			}
 			return
 		}
@@ -560,7 +595,147 @@ func (s *shellUI) bindAppMenuHandlers() {
 		}
 		s.appmenu.menu = nil
 		s.appmenu.menuRequest++
-		gtkx.Post(func() { p.Unparent() })
+		s.appmenu.hovered, s.appmenu.reading = 0, 0
+		gtkx.DetachPopoverLater(&p)
+	}
+}
+
+// An autohiding Wayland popup grabs pointer events. Track the pointer while
+// it is open so sliding across the bar still switches top-level menus.
+func (s *shellUI) trackAppMenu() {
+	if !s.appmenu.tracking {
+		s.appmenu.tracking = true
+		glib.TimeoutAdd(80, &s.appmenu.onTrack, 0)
+	}
+}
+
+// trackAppMenuHover follows the pointer, at x, y in the layout, over the
+// bar the open menu hangs from.
+func (s *shellUI) trackAppMenuHover(x, y int) {
+	b, _ := s.openAppMenuAt()
+	if b == nil || !s.appmenu.menu.GetVisible() {
+		return
+	}
+	output, ok := s.snap.Output(b.connector())
+	if !ok {
+		return
+	}
+	w := appMenuButtonAt(b, float32(x-output.X), float32(y-output.Y))
+	s.hoverAppMenu(w)
+	if w != nil {
+		w.Unref()
+	}
+}
+
+// appMenuButtonAt is the button of b's menu at x, y in the bar's window,
+// with a reference the caller drops, or nil.
+func appMenuButtonAt(b *bar, x, y float32) *gtk.Widget {
+	for w := b.appMenu.GetFirstChild(); w != nil; {
+		var r graphene.Rect
+		if w.ComputeBounds(&b.win.Widget, &r) && x >= r.GetX() && x < r.GetX()+r.GetWidth() && y >= r.GetY() && y < r.GetY()+r.GetHeight() {
+			return w
+		}
+		next := w.GetNextSibling()
+		w.Unref()
+		w = next
+	}
+	return nil
+}
+
+// openAppMenuAt is the button the open menu, shown or not, hangs from,
+// and the bar whose menu holds that button (nil if none does); 0 when no
+// menu is open.
+func (s *shellUI) openAppMenuAt() (*bar, uintptr) {
+	pop := s.appmenu.menu
+	if pop == nil {
+		return nil, 0
+	}
+	anchor := pop.GetParent()
+	if anchor == nil {
+		return nil, 0
+	}
+	defer anchor.Unref()
+	box := anchor.GetParent()
+	if box == nil {
+		return nil, anchor.GoPointer()
+	}
+	defer box.Unref()
+	for _, b := range s.bars {
+		if b.appMenu.GoPointer() == box.GoPointer() {
+			return b, anchor.GoPointer()
+		}
+	}
+	return nil, anchor.GoPointer()
+}
+
+// hoverAppMenu follows the pointer onto the bar menu button w, or off the
+// buttons when w is nil. While a menu of the same bar is open, moving onto
+// an enabled button that opens a menu opens that one in its place, once
+// for each move onto it: the pointer poll sees the same button again and
+// again, and a slow read must be left to finish. A button whose menu is
+// still being read is left to that read, and one that acts does nothing:
+// its action is a click's alone.
+func (s *shellUI) hoverAppMenu(w *gtk.Widget) {
+	var ptr uintptr
+	if w != nil {
+		ptr = w.GoPointer()
+	}
+	if ptr == s.appmenu.hovered {
+		return
+	}
+	s.appmenu.hovered = ptr
+	if w == nil || ptr == s.appmenu.reading || !w.GetSensitive() {
+		return
+	}
+	b, anchor := s.openAppMenuAt()
+	if b == nil || anchor == ptr || !s.appmenu.menu.GetVisible() {
+		return
+	}
+	parent := w.GetParent()
+	if parent == nil {
+		return
+	}
+	same := parent.GoPointer() == b.appMenu.GoPointer()
+	parent.Unref()
+	i, err := strconv.Atoi(w.GetName())
+	if !same || err != nil || !appMenuOpens(b, i) {
+		return
+	}
+	// Hovering asks no other window for the focus.
+	if win, ok := shell.BarWindow(s.snap, b.connector()); ok && win.ID != s.snap.FocusedWindow {
+		return
+	}
+	s.showAppMenuEntry(b, i, w)
+}
+
+// appMenuOpens is whether the bar's entry i opens a menu rather than acts.
+// A menu read whole and being read again has lost its ids: none opens.
+func appMenuOpens(b *bar, i int) bool {
+	if i < 0 || i >= len(b.appMenuEntries) || (b.appMenuReg.Whole && b.appMenuLoading) {
+		return false
+	}
+	if b.appMenuSystem {
+		return true
+	}
+	e := b.appMenuEntries[i]
+	submenu := e.Submenu || len(e.Children) > 0
+	if b.appMenuReg == (appmenu.Registration{}) && b.appMenuA11y {
+		return submenu || appmenu.Fillable(e)
+	}
+	return submenu
+}
+
+// showAppMenuEntry opens the menu of the bar's entry i under its button w.
+func (s *shellUI) showAppMenuEntry(b *bar, i int, w *gtk.Widget) {
+	switch {
+	case b.appMenuSystem:
+		s.showSystemMenu(i, w)
+	case b.appMenuReg != (appmenu.Registration{}):
+		s.showAppMenu(b, b.appMenuReg, b.appMenuEntries[i], w)
+	case b.appMenuA11y:
+		s.showA11yMenu(b, i, w)
+	default:
+		s.showPackedMenu(b, i, w)
 	}
 }
 
@@ -590,13 +765,11 @@ func (s *shellUI) openPendingAppMenu() {
 
 // A menu update on one monitor must not dismiss another monitor's menu.
 func (s *shellUI) closeBarAppMenu(b *bar) {
-	p := s.appmenu.menu
-	if p == nil {
+	if s.appmenu.menu == nil {
 		s.closeAppMenu()
 		return
 	}
-	anchor := p.GetParent()
-	if anchor != nil && anchor.GetParent() != nil && anchor.GetParent().GoPointer() == b.appMenu.GoPointer() {
+	if at, _ := s.openAppMenuAt(); at == b {
 		s.closeAppMenu()
 	}
 }
@@ -605,13 +778,15 @@ func (s *shellUI) closeBarAppMenu(b *bar) {
 // button it hangs from is about to go, or another menu to open.
 func (s *shellUI) closeAppMenu() {
 	s.appmenu.menuRequest++
+	s.appmenu.hovered, s.appmenu.reading = 0, 0
 	p := s.appmenu.menu
 	if p == nil {
 		return
 	}
 	s.appmenu.menu = nil
+	// Closing it queues its submenus' detaching, which must come first.
 	p.Popdown()
-	p.Unparent()
+	gtkx.DetachPopoverLater(p)
 }
 
 // showAppMenu reads what a button of the bar's menu opens and pops it up
@@ -621,6 +796,7 @@ func (s *shellUI) closeAppMenu() {
 func (s *shellUI) showAppMenu(b *bar, reg appmenu.Registration, entry appmenu.Entry, w *gtk.Widget) {
 	s.appmenu.menuRequest++
 	request := s.appmenu.menuRequest
+	s.appmenu.reading = w.GoPointer()
 	pid := s.barPID(b)
 	w.Ref() // kept until the menu is built
 	go func() {
@@ -631,6 +807,9 @@ func (s *shellUI) showAppMenu(b *bar, reg appmenu.Registration, entry appmenu.En
 		live := err == nil && s.appmenu.registrar.Current(reg, pid)
 		gtkx.Post(func() {
 			defer w.Unref()
+			if s.appmenu.menuRequest == request {
+				s.appmenu.reading = 0
+			}
 			if err != nil {
 				log.Printf("appmenu %s: %v", reg.Service, err)
 				return
@@ -642,12 +821,13 @@ func (s *shellUI) showAppMenu(b *bar, reg appmenu.Registration, entry appmenu.En
 				return
 			}
 			s.closeAppMenu()
-			pop := uikit.NewCascadeMenu(items)
+			pop := uikit.NewSideMenu(items, uikit.Below)
 			pop.SetParent(w)
 			pop.ConnectClosed(&s.onAppMenuClosed)
 			pop.Unref() // the parent holds it now
 			pop.Popup()
 			s.appmenu.menu = pop
+			s.trackAppMenu()
 		})
 	}()
 }
