@@ -48,3 +48,16 @@ Verification setup: an initial manager test attempt used symlinked module files,
 Installs: none. UI not checked by eye; live Hyprland, Wayfire, niri and Firefox and nested compositor behaviour remain unverified. GTK retains an extra root reference after focusable children in a plain-GTK probe too; tests do not assert root destruction.
 Outside paths: coder tool-results storage under its own user configuration; no new top-level /tmp paths observed. No user session modified.
 Moved new/ → review/ for review of round 1.
+
+## factory · review · 2026-11-29 01:44
+head: 8367836bd7433c968f13341e0052ac85fcb18543
+verdict: pass
+notes:
+- [P3] internal/uikit/cascade.go:215: autohide on every cascade level lets GTK swallow the first press on another surface, including the parent bar. With File open, clicking a top-level Close entry dismisses File rather than activating Close until the second click; touch taps on parent leaves can likewise dismiss a child without activating the leaf. Consider parent-aware dismissal/input handling. Supported by GTK 4.22.4 check_autohide source; real input reproduction unavailable. The direct onAppMenuClicked test bypasses GTK event delivery.
+- No P0/P1/P2 findings. Prior P1 hover repetition/leaf activation and four lifecycle/reference notes are fixed. Pending reads are deduplicated; leaf actions remain click-only.
+- Claude Code reviewed origin/master...HEAD; branch merges cleanly with current origin/master. No code changes or commits; worktree clean.
+- make test passed after correcting the review sandbox runtime directory: 18 Python session tests, go vet ./..., go test -race ./..., 117 packages passing. Initial failures in internal/hyprconf were caused by unset XDG_RUNTIME_DIR; rerun used a throwaway runtime directory. No remaining failing test.
+- Broadway TestCascadeLifecycle, TestAppMenuCascade and TestAppMenuOpens passed without skips. Scratch clearAppMenu lifetime probe passed without GTK warnings. Scratch i18n extraction matched catalogs; gofmt clean; forbidden paths unchanged.
+- UI not checked by eye. Real input/autohide behaviour, live Hyprland/Wayfire/niri/Firefox, pointer-poll coordinates with other layer reservations, and enter-event delivery without compositor.Pointer remain unverified.
+- Installs: none; pinned modules restored into throwaway caches. Harness output outside run directory under its own temporary/tool-results storage; no new top-level temporary paths observed. No user session modified.
+- Round 1 of max_rounds 3: moved review/ → ready/; not merged or shipped.
