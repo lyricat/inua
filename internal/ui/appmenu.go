@@ -684,8 +684,9 @@ func (s *shellUI) closeAppMenu() {
 		return
 	}
 	s.appmenu.menu = nil
-	gtkx.DetachPopoverLater(p)
+	// Closing it queues its submenus' detaching, which must come first.
 	p.Popdown()
+	gtkx.DetachPopoverLater(p)
 }
 
 // showAppMenu reads what a button of the bar's menu opens and pops it up

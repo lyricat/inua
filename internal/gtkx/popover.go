@@ -8,7 +8,8 @@ func DetachPopoverLater(pop *gtk.Popover) {
 	pop.Ref()
 	Post(func() {
 		defer pop.Unref()
-		if pop.GetParent() != nil {
+		if parent := pop.GetParent(); parent != nil {
+			parent.Unref()
 			pop.Unparent()
 		}
 	})
