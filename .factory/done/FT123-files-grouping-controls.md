@@ -38,3 +38,8 @@ verdict: pass
 notes:
 - [P2] internal/filesui/pane.go:963: the toolbar toggle is insensitive in the columns view, where grouping still applies; View → Group by and the context menu still change grouping there. Fix: SetSensitive(p.mode == inFolder), and restore "columns" in docs/files.md:90-91.
 - [P3] internal/filesui/pane.go:964: with grouping off the tooltip always says "Group by type", but the click applies LastGroupBy. Derive the tooltip from the mode the click will apply.
+
+## factory · 2026-12-06 07:34
+Merged into `master` at `64555f00` (merge of `5520144f`). Tagged: `v0.1.45`.
+PR #112 was already closed/merged by the push; no close comment needed.
+Branch `factory/FT123-files-grouping-controls` kept (ship actions: merge, tag, push).
