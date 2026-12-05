@@ -1219,7 +1219,7 @@ msgstr "專案的歷史、分支和 stash；未推送的內容只存在於這裡
 
 #: internal/apps/disk/rules.go:331
 #: internal/filesui/details.go:55
-#: internal/filesui/pane.go:1186
+#: internal/filesui/pane.go:1221
 #: internal/filesui/sidebar.go:46
 #: internal/filesui/tabs.go:97
 #: internal/filesui/window.go:320
@@ -3267,7 +3267,7 @@ msgid "%s in %s files · %s"
 msgstr "%s，%s 個檔案 · %s"
 
 #: internal/diskui/window.go:563
-#: internal/filesui/pane.go:1672
+#: internal/filesui/pane.go:1709
 #: internal/ui/widgets.go:1049
 msgid "15:04"
 msgstr "15:04"
@@ -3308,7 +3308,7 @@ msgid_plural "%d more items"
 msgstr[0] "另有 %d 項"
 
 #: internal/diskui/window.go:877
-#: internal/filesui/pane.go:899
+#: internal/filesui/pane.go:908
 msgid "This folder is empty."
 msgstr "此資料夾是空的。"
 
@@ -3517,7 +3517,7 @@ msgstr "「%s」已加密"
 #: internal/filesui/jobs.go:150
 #: internal/filesui/jobs.go:152
 #: internal/filesui/jobs.go:154
-#: internal/filesui/pane.go:1256
+#: internal/filesui/pane.go:1291
 msgid "%d item"
 msgid_plural "%d items"
 msgstr[0] "%d 項"
@@ -3618,7 +3618,7 @@ msgstr "它們不會進入垃圾箱，且無法復原。"
 #: internal/filesui/window.go:790
 #: internal/mailui/actions.go:265
 #: internal/shell/commands.go:32
-#: ui/filespane.ui:287
+#: ui/filespane.ui:299
 msgid "Empty Trash"
 msgstr "清空垃圾箱"
 
@@ -4192,9 +4192,13 @@ msgstr "損壞的連結"
 msgid "Folder"
 msgstr "Folder"
 
-#: internal/filesui/menubar.go:82
+#: internal/filesui/menubar.go:92
 msgid "List"
 msgstr ""
+
+#: internal/filesui/menubar.go:97
+msgid "Group by"
+msgstr "分組依據"
 
 #: internal/filesui/openwith.go:107
 #: internal/filesui/openwith.go:112
@@ -4211,81 +4215,81 @@ msgstr[0] "用以下應用程式開啟 %d 個檔案"
 msgid "Always open %s with it"
 msgstr "總是用它開啟%s"
 
-#: internal/filesui/pane.go:423
+#: internal/filesui/pane.go:430
 msgid "%s → %s"
 msgstr "%s → %s"
 
-#: internal/filesui/pane.go:551
+#: internal/filesui/pane.go:559
 msgid "%s free"
 msgstr "剩餘 %s"
 
-#: internal/filesui/pane.go:883
+#: internal/filesui/pane.go:892
 msgid "You may not read this folder."
 msgstr "你無權讀取此資料夾。"
 
-#: internal/filesui/pane.go:885
+#: internal/filesui/pane.go:894
 msgid "This folder does not exist."
 msgstr "此資料夾不存在。"
 
-#: internal/filesui/pane.go:887
+#: internal/filesui/pane.go:896
 msgid "This folder cannot be read: %v"
 msgstr "無法讀取此資料夾：%v"
 
-#: internal/filesui/pane.go:889
+#: internal/filesui/pane.go:898
 msgid "Nothing here matches “%s”."
 msgstr "這裡沒有與「%s」相符的項目。"
 
-#: internal/filesui/pane.go:891
+#: internal/filesui/pane.go:900
 msgid "Type to search below this folder."
 msgstr "輸入以在此資料夾下搜尋。"
 
-#: internal/filesui/pane.go:893
+#: internal/filesui/pane.go:902
 msgid "Nothing below this folder matches “%s”."
 msgstr "此資料夾下沒有與「%s」相符的項目。"
 
-#: internal/filesui/pane.go:895
+#: internal/filesui/pane.go:904
 msgid "The trash is empty."
 msgstr "垃圾箱是空的。"
 
-#: internal/filesui/pane.go:897
+#: internal/filesui/pane.go:906
 msgid "Only hidden files: %d of them (Ctrl+H shows them)."
 msgid_plural "Only hidden files: %d of them (Ctrl+H shows them)."
 msgstr[0] "只有隱藏檔案：共 %d 個（Ctrl+H 顯示）。"
 
-#: internal/filesui/pane.go:1119
+#: internal/filesui/pane.go:1154
 #: internal/filesui/pathbar.go:169
 msgid "%s does not exist."
 msgstr "%s 不存在。"
 
-#: internal/filesui/pane.go:1202
+#: internal/filesui/pane.go:1237
 msgid "SEARCH"
 msgstr "搜尋"
 
-#: internal/filesui/pane.go:1254
+#: internal/filesui/pane.go:1289
 msgid "%d found"
 msgid_plural "%d found"
 msgstr[0] "找到 %d 項"
 
-#: internal/filesui/pane.go:1268
+#: internal/filesui/pane.go:1303
 msgid "%d not of this kind"
 msgid_plural "%d not of this kind"
 msgstr[0] ""
 
-#: internal/filesui/pane.go:1272
+#: internal/filesui/pane.go:1307
 msgid "%d hidden"
 msgid_plural "%d hidden"
 msgstr[0] "%d 項隱藏"
 
-#: internal/filesui/pane.go:1286
+#: internal/filesui/pane.go:1321
 msgid "%d selected"
 msgid_plural "%d selected"
 msgstr[0] "已選 %d 項"
 
-#: internal/filesui/pane.go:1409
+#: internal/filesui/pane.go:1445
 msgid "done"
 msgstr "完成"
 
-#: internal/filesui/pane.go:1674
+#: internal/filesui/pane.go:1711
 #: internal/lightui/pass.go:1175
 #: internal/lightui/sysmon.go:973
 #: internal/ui/settings_keyring.go:508
@@ -4293,7 +4297,7 @@ msgstr "完成"
 msgid "Jan 2 15:04"
 msgstr "1月2日 15:04"
 
-#: internal/filesui/pane.go:1676
+#: internal/filesui/pane.go:1713
 #: internal/ui/shotdrawer.go:329
 msgid "Jan 2 2006"
 msgstr "2006年1月2日"
@@ -4926,20 +4930,21 @@ msgid "Paste"
 msgstr "貼上"
 
 #: internal/filesui/window.go:815
+#: ui/filespane.ui:183
 msgid "Group by type"
-msgstr ""
+msgstr "依類型分組"
 
 #: internal/filesui/window.go:816
 msgid "Group by date modified"
-msgstr ""
+msgstr "依修改日期分組"
 
 #: internal/filesui/window.go:817
 msgid "Group by size"
-msgstr ""
+msgstr "依大小分組"
 
 #: internal/filesui/window.go:818
 msgid "No grouping"
-msgstr ""
+msgstr "不分組"
 
 #: internal/filesui/window.go:837
 msgid "Show in its folder"
@@ -19262,27 +19267,27 @@ msgstr "複製路徑（Ctrl+Shift+C）"
 msgid "Terminal here (Ctrl+Alt+T)"
 msgstr "在此開啟終端機（Ctrl+Alt+T）"
 
-#: ui/filespane.ui:199
+#: ui/filespane.ui:211
 msgid "List (Ctrl+1)"
 msgstr "清單（Ctrl+1）"
 
-#: ui/filespane.ui:209
+#: ui/filespane.ui:221
 msgid "Grid (Ctrl+2)"
 msgstr "格狀（Ctrl+2）"
 
-#: ui/filespane.ui:221
+#: ui/filespane.ui:233
 msgid "Columns (Ctrl+3)"
 msgstr "分欄（Ctrl+3）"
 
-#: ui/filespane.ui:311
+#: ui/filespane.ui:323
 msgid "Smaller (Ctrl+−)"
 msgstr "縮小（Ctrl+−）"
 
-#: ui/filespane.ui:320
+#: ui/filespane.ui:332
 msgid "Normal size (Ctrl+0)"
 msgstr "正常大小（Ctrl+0）"
 
-#: ui/filespane.ui:331
+#: ui/filespane.ui:343
 msgid "Bigger (Ctrl++)"
 msgstr "放大（Ctrl++）"
 

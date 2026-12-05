@@ -56,6 +56,7 @@ type pane struct {
 	grips                                           [len(columns) + 1]*gtk.Box // the name's, then the columns'
 	views                                           gtk.Stack
 	listScroll, gridScroll, columnsScroll           gtk.ScrolledWindow
+	groupToggle                                     gtk.ToggleButton
 	columnBox, trailBox                             gtk.Box
 	colMain                                         gtk.Overlay
 	emptyLabel, filterLabel, statusLabel, freeLabel gtk.Label
@@ -147,6 +148,7 @@ func newPane(w *window, n int) *pane {
 	ui.Get("columns", &p.columns)
 	ui.Get("columns_head", &p.columnsHead)
 	ui.Get("sidebar_show", &p.sidebarShow)
+	ui.Get("group_toggle", &p.groupToggle)
 	ui.Get("views", &p.views)
 	ui.Get("list_scroll", &p.listScroll)
 	ui.Get("grid_scroll", &p.gridScroll)
@@ -176,6 +178,11 @@ func newPane(w *window, n int) *pane {
 	p.termButton = buttons["terminal"]
 	w.click(buttons["zoom_in"], func() { w.zoom(1) })
 	w.click(buttons["zoom_out"], func() { w.zoom(-1) })
+	w.toggle(&p.groupToggle, func(on bool) {
+		if on != (p.mode == inFolder && p.fv.Order.GroupBy != files.GroupNone) {
+			p.toggleGroup(on)
+		}
+	})
 	w.click(&p.zoomLevel, func() { w.zoom(0) })
 	// The list, the grid or the columns, chosen by the view's text tabs.
 	w.notify(&p.views, "visible-child-name", func() {
@@ -482,6 +489,7 @@ func (p *pane) goTo(dir string, record bool, sel ...string) {
 		p.fv = p.w.app.settings.FolderView(dir)
 	}
 	p.mode, p.dir, p.filter = inFolder, dir, ""
+	p.syncGroupToggle()
 	p.selectFirst = false
 	p.w.app.settings.Visited(dir)
 	p.load(sel)
@@ -796,6 +804,7 @@ func (p *pane) setView(v files.View) {
 	}
 	sel := p.selectedNames()
 	p.fv.View = v
+	p.syncGroupToggle()
 	p.saveView()
 	if p.gridSlots != nil || p.groupedGrid() {
 		p.refill(sel, false)
@@ -922,8 +931,12 @@ func (p *pane) setGroup(by files.GroupBy) {
 	if p.mode != inFolder || !by.Valid() || p.fv.Order.GroupBy == by {
 		return
 	}
+	if by != files.GroupNone {
+		p.fv.Order.LastGroupBy = by
+	}
 	p.fv.Order.GroupBy = by
 	p.saveView()
+	p.syncGroupToggle()
 	sel := p.selectedNames()
 	p.groupIDs, p.groupNames = sortGroupedEntries(p.all, p.fv.Order, time.Now())
 	p.names = nil
@@ -931,6 +944,28 @@ func (p *pane) setGroup(by files.GroupBy) {
 	if p.columnsShown() {
 		p.syncTrail()
 	}
+}
+
+func (p *pane) toggleGroup(on bool) {
+	by := files.GroupNone
+	if on {
+		by = p.fv.Order.LastGroupBy
+		if by == files.GroupNone || !by.Valid() {
+			by = files.GroupType
+		}
+	}
+	p.setGroup(by)
+}
+
+func (p *pane) syncGroupToggle() {
+	on := p.mode == inFolder && p.fv.Order.GroupBy != files.GroupNone
+	p.groupToggle.SetActive(on)
+	p.groupToggle.SetSensitive(p.mode == inFolder && p.shownView() != files.ColumnView)
+	tooltip := "Group by type"
+	if on {
+		tooltip = "No grouping"
+	}
+	p.groupToggle.SetTooltipText(i18n.T(tooltip))
 }
 
 func (p *pane) toggleHidden() {
@@ -1305,6 +1340,7 @@ func (p *pane) startSearch() {
 		p.hist.Visit(p.dir)
 	}
 	p.mode, p.filter, p.query = inSearch, "", ""
+	p.syncGroupToggle()
 	p.filterLabel.SetVisible(false)
 	p.all, p.dirs, p.trash = nil, nil, nil
 	p.groupIDs, p.groupNames = nil, nil
@@ -1426,6 +1462,7 @@ func (p *pane) showTrash(record bool) {
 	}
 	p.mode = inTrash
 	p.fv = files.FolderView{View: files.ListView, Order: files.Order{By: files.ByModified, Reverse: true}}
+	p.syncGroupToggle()
 	p.gen++
 	gen := p.gen
 	p.showCrumbs()

@@ -152,6 +152,14 @@ func (s *Settings) checkGroups() {
 			order.GroupBy = GroupNone
 			s.modified = true
 		}
+		if !order.LastGroupBy.Valid() {
+			order.LastGroupBy = GroupNone
+			s.modified = true
+		}
+		if order.GroupBy != GroupNone && order.LastGroupBy != order.GroupBy {
+			order.LastGroupBy = order.GroupBy
+			s.modified = true
+		}
 	}
 	check(&s.Last.Order)
 	for _, view := range s.Folders {

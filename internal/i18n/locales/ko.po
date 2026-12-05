@@ -1219,7 +1219,7 @@ msgstr "프로젝트의 기록, 브랜치, stash입니다. 푸시하지 않은 �
 
 #: internal/apps/disk/rules.go:331
 #: internal/filesui/details.go:55
-#: internal/filesui/pane.go:1186
+#: internal/filesui/pane.go:1221
 #: internal/filesui/sidebar.go:46
 #: internal/filesui/tabs.go:97
 #: internal/filesui/window.go:320
@@ -3267,7 +3267,7 @@ msgid "%s in %s files · %s"
 msgstr "%s · 파일 %s개 · %s"
 
 #: internal/diskui/window.go:563
-#: internal/filesui/pane.go:1672
+#: internal/filesui/pane.go:1709
 #: internal/ui/widgets.go:1049
 msgid "15:04"
 msgstr "15:04"
@@ -3308,7 +3308,7 @@ msgid_plural "%d more items"
 msgstr[0] "%d개 더"
 
 #: internal/diskui/window.go:877
-#: internal/filesui/pane.go:899
+#: internal/filesui/pane.go:908
 msgid "This folder is empty."
 msgstr "이 폴더는 비어 있습니다."
 
@@ -3517,7 +3517,7 @@ msgstr "“%s”은(는) 잠겨 있습니다"
 #: internal/filesui/jobs.go:150
 #: internal/filesui/jobs.go:152
 #: internal/filesui/jobs.go:154
-#: internal/filesui/pane.go:1256
+#: internal/filesui/pane.go:1291
 msgid "%d item"
 msgid_plural "%d items"
 msgstr[0] "%d개 항목"
@@ -3618,7 +3618,7 @@ msgstr "휴지통으로 가지 않으며 되돌릴 수 없습니다."
 #: internal/filesui/window.go:790
 #: internal/mailui/actions.go:265
 #: internal/shell/commands.go:32
-#: ui/filespane.ui:287
+#: ui/filespane.ui:299
 msgid "Empty Trash"
 msgstr "휴지통 비우기"
 
@@ -4192,9 +4192,13 @@ msgstr "깨진 링크"
 msgid "Folder"
 msgstr "폴더"
 
-#: internal/filesui/menubar.go:82
+#: internal/filesui/menubar.go:92
 msgid "List"
 msgstr ""
+
+#: internal/filesui/menubar.go:97
+msgid "Group by"
+msgstr "그룹 기준"
 
 #: internal/filesui/openwith.go:107
 #: internal/filesui/openwith.go:112
@@ -4211,81 +4215,81 @@ msgstr[0] "%d개 파일 열기"
 msgid "Always open %s with it"
 msgstr "%s을(를) 항상 이 앱으로 열기"
 
-#: internal/filesui/pane.go:423
+#: internal/filesui/pane.go:430
 msgid "%s → %s"
 msgstr "%s → %s"
 
-#: internal/filesui/pane.go:551
+#: internal/filesui/pane.go:559
 msgid "%s free"
 msgstr "%s 남음"
 
-#: internal/filesui/pane.go:883
+#: internal/filesui/pane.go:892
 msgid "You may not read this folder."
 msgstr "이 폴더를 읽을 권한이 없습니다."
 
-#: internal/filesui/pane.go:885
+#: internal/filesui/pane.go:894
 msgid "This folder does not exist."
 msgstr "이 폴더가 없습니다."
 
-#: internal/filesui/pane.go:887
+#: internal/filesui/pane.go:896
 msgid "This folder cannot be read: %v"
 msgstr "이 폴더를 읽을 수 없습니다: %v"
 
-#: internal/filesui/pane.go:889
+#: internal/filesui/pane.go:898
 msgid "Nothing here matches “%s”."
 msgstr "“%s”과(와) 일치하는 항목이 없습니다."
 
-#: internal/filesui/pane.go:891
+#: internal/filesui/pane.go:900
 msgid "Type to search below this folder."
 msgstr "입력하여 이 폴더 아래를 검색하세요."
 
-#: internal/filesui/pane.go:893
+#: internal/filesui/pane.go:902
 msgid "Nothing below this folder matches “%s”."
 msgstr "이 폴더 아래에 “%s”과(와) 일치하는 항목이 없습니다."
 
-#: internal/filesui/pane.go:895
+#: internal/filesui/pane.go:904
 msgid "The trash is empty."
 msgstr "휴지통이 비어 있습니다."
 
-#: internal/filesui/pane.go:897
+#: internal/filesui/pane.go:906
 msgid "Only hidden files: %d of them (Ctrl+H shows them)."
 msgid_plural "Only hidden files: %d of them (Ctrl+H shows them)."
 msgstr[0] "숨김 파일만 %d개 있습니다(Ctrl+H로 표시)."
 
-#: internal/filesui/pane.go:1119
+#: internal/filesui/pane.go:1154
 #: internal/filesui/pathbar.go:169
 msgid "%s does not exist."
 msgstr "%s이(가) 없습니다."
 
-#: internal/filesui/pane.go:1202
+#: internal/filesui/pane.go:1237
 msgid "SEARCH"
 msgstr "검색"
 
-#: internal/filesui/pane.go:1254
+#: internal/filesui/pane.go:1289
 msgid "%d found"
 msgid_plural "%d found"
 msgstr[0] "%d개 찾음"
 
-#: internal/filesui/pane.go:1268
+#: internal/filesui/pane.go:1303
 msgid "%d not of this kind"
 msgid_plural "%d not of this kind"
 msgstr[0] ""
 
-#: internal/filesui/pane.go:1272
+#: internal/filesui/pane.go:1307
 msgid "%d hidden"
 msgid_plural "%d hidden"
 msgstr[0] "%d개 숨김"
 
-#: internal/filesui/pane.go:1286
+#: internal/filesui/pane.go:1321
 msgid "%d selected"
 msgid_plural "%d selected"
 msgstr[0] "%d개 선택됨"
 
-#: internal/filesui/pane.go:1409
+#: internal/filesui/pane.go:1445
 msgid "done"
 msgstr "완료"
 
-#: internal/filesui/pane.go:1674
+#: internal/filesui/pane.go:1711
 #: internal/lightui/pass.go:1175
 #: internal/lightui/sysmon.go:973
 #: internal/ui/settings_keyring.go:508
@@ -4293,7 +4297,7 @@ msgstr "완료"
 msgid "Jan 2 15:04"
 msgstr "1월 2일 15:04"
 
-#: internal/filesui/pane.go:1676
+#: internal/filesui/pane.go:1713
 #: internal/ui/shotdrawer.go:329
 msgid "Jan 2 2006"
 msgstr "2006년 1월 2일"
@@ -4926,20 +4930,21 @@ msgid "Paste"
 msgstr "붙여넣기"
 
 #: internal/filesui/window.go:815
+#: ui/filespane.ui:183
 msgid "Group by type"
-msgstr ""
+msgstr "유형별 그룹화"
 
 #: internal/filesui/window.go:816
 msgid "Group by date modified"
-msgstr ""
+msgstr "수정 날짜별 그룹화"
 
 #: internal/filesui/window.go:817
 msgid "Group by size"
-msgstr ""
+msgstr "크기별 그룹화"
 
 #: internal/filesui/window.go:818
 msgid "No grouping"
-msgstr ""
+msgstr "그룹화 안 함"
 
 #: internal/filesui/window.go:837
 msgid "Show in its folder"
@@ -19262,27 +19267,27 @@ msgstr "경로 복사(Ctrl+Shift+C)"
 msgid "Terminal here (Ctrl+Alt+T)"
 msgstr "여기에서 터미널 열기(Ctrl+Alt+T)"
 
-#: ui/filespane.ui:199
+#: ui/filespane.ui:211
 msgid "List (Ctrl+1)"
 msgstr "목록(Ctrl+1)"
 
-#: ui/filespane.ui:209
+#: ui/filespane.ui:221
 msgid "Grid (Ctrl+2)"
 msgstr "격자(Ctrl+2)"
 
-#: ui/filespane.ui:221
+#: ui/filespane.ui:233
 msgid "Columns (Ctrl+3)"
 msgstr "열(Ctrl+3)"
 
-#: ui/filespane.ui:311
+#: ui/filespane.ui:323
 msgid "Smaller (Ctrl+−)"
 msgstr "작게(Ctrl+−)"
 
-#: ui/filespane.ui:320
+#: ui/filespane.ui:332
 msgid "Normal size (Ctrl+0)"
 msgstr "보통 크기(Ctrl+0)"
 
-#: ui/filespane.ui:331
+#: ui/filespane.ui:343
 msgid "Bigger (Ctrl++)"
 msgstr "크게(Ctrl++)"
 
