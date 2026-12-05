@@ -37,7 +37,8 @@ const (
 // Order is how a folder is sorted and grouped.
 type Order struct {
 	By          SortBy  `json:"by"`
-	GroupBy     GroupBy `json:"group_by,omitempty"` // view grouping, after sorting
+	GroupBy     GroupBy `json:"group_by,omitempty"`      // view grouping, after sorting
+	LastGroupBy GroupBy `json:"last_group_by,omitempty"` // grouping mode restored by the toolbar toggle
 	Reverse     bool    `json:"reverse,omitempty"`
 	FilesFirst  bool    `json:"files_first,omitempty"` // folders are first unless set
 	ShowsHidden bool    `json:"hidden,omitempty"`

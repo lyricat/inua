@@ -833,15 +833,20 @@ func TestGroupByValidation(t *testing.T) {
 	}
 	s := &Settings{Folders: map[string]*FolderView{
 		"/a": {Order: Order{GroupBy: GroupType}},
-		"/b": {Order: Order{GroupBy: "colour"}},
+		"/b": {Order: Order{GroupBy: "colour", LastGroupBy: "colour"}},
+		"/c": {Order: Order{LastGroupBy: GroupModified}},
 	}}
 	s.Last.Order.GroupBy = GroupSize
 	s.checkGroups()
-	if s.Last.Order.GroupBy != GroupSize || s.Folders["/a"].Order.GroupBy != GroupType {
-		t.Error("valid grouping changed")
+	if s.Last.Order.GroupBy != GroupSize || s.Last.Order.LastGroupBy != GroupSize ||
+		s.Folders["/a"].Order.GroupBy != GroupType || s.Folders["/a"].Order.LastGroupBy != GroupType {
+		t.Error("valid grouping changed or was not remembered")
 	}
-	if s.Folders["/b"].Order.GroupBy != GroupNone || !s.modified {
+	if s.Folders["/b"].Order.GroupBy != GroupNone || s.Folders["/b"].Order.LastGroupBy != GroupNone || !s.modified {
 		t.Error("invalid grouping kept")
+	}
+	if s.Folders["/c"].Order.GroupBy != GroupNone || s.Folders["/c"].Order.LastGroupBy != GroupModified {
+		t.Error("disabled grouping did not preserve its selected mode")
 	}
 }
 

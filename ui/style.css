@@ -3240,6 +3240,7 @@ window.files .files-tab:hover button.files-tab-close, window.files .files-tab.cu
 /* The list or the grid: the apps' text tabs, small enough for the head. */
 window.files stackswitcher.segmented { margin-left: 6px; }
 window.files .files-head { min-height: 36px; padding: 10px 12px 8px; border-bottom: 1px solid alpha(@line, 0.55); }
+window.files button.files-group-toggle:checked image { color: @accent; }
 window.files .files-crumbs { padding: 0 6px; }
 window.files button.files-crumb {
   min-height: 28px;

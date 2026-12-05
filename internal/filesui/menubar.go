@@ -26,6 +26,14 @@ func (w *window) menuBar() *appui.MenuBar {
 			p.goUp()
 		case "search":
 			p.startSearch()
+		case "group-type":
+			p.setGroup(files.GroupType)
+		case "group-modified":
+			p.setGroup(files.GroupModified)
+		case "group-size":
+			p.setGroup(files.GroupSize)
+		case "group-none":
+			p.setGroup(files.GroupNone)
 		case "view-list":
 			p.setView(files.ListView)
 		case "view-grid":
@@ -72,20 +80,32 @@ func (w *window) menuBar() *appui.MenuBar {
 			action("select-all", "Select All"),
 			action("invert-selection", "Invert Selection"),
 		}}}},
-		{Title: "View", Sections: []appui.MenuSection{{Actions: []appui.MenuAction{
-			action("back", "Back"),
-			action("forward", "Forward"),
-			action("up", "Up a folder"),
-			action("reload", "Reload"),
-			action("search", "Search"),
-		}}, {Actions: []appui.MenuAction{
-			action("view-list", i18n.Key("List")),
-			action("view-grid", "Grid"),
-			action("view-columns", "Columns"),
-		}}, {Actions: []appui.MenuAction{
-			action("hidden", "Hidden files"),
-			action("toggle-details", "Details"),
-		}}}},
+		{Title: "View", Sections: []appui.MenuSection{
+			{Actions: []appui.MenuAction{
+				action("back", "Back"),
+				action("forward", "Forward"),
+				action("up", "Up a folder"),
+				action("reload", "Reload"),
+				action("search", "Search"),
+			}},
+			{Actions: []appui.MenuAction{
+				action("view-list", i18n.Key("List")),
+				action("view-grid", "Grid"),
+				action("view-columns", "Columns"),
+			}},
+			{Actions: []appui.MenuAction{
+				{Label: i18n.Key("Group by"), Children: []appui.MenuAction{
+					action("group-type", "Group by type"),
+					action("group-modified", "Group by date modified"),
+					action("group-size", "Group by size"),
+					action("group-none", "No grouping"),
+				}},
+			}},
+			{Actions: []appui.MenuAction{
+				action("hidden", "Hidden files"),
+				action("toggle-details", "Details"),
+			}},
+		}},
 		{Title: "Help", Sections: []appui.MenuSection{{Actions: []appui.MenuAction{
 			action("keys", "Keyboard Shortcuts"),
 		}}}},

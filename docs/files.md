@@ -84,15 +84,16 @@ the status line's buttons) goes from 80% to 150%: rows, text and icons, in
 every window.
 
 Order: by name (natural: `file2` before `file10`, case folded), size,
-modified or kind; folders first. Right-click empty space and choose **Group
-by type**, **Group by date modified** or **Group by size** to show labelled
-sections with counts in the list and columns views; folders stay in their own
-section first, and the chosen sort order applies inside each section. Grouping does
-not change the current view. In the grid, each group has a header band and
-starts on a new row. Modified dates group into
-today, yesterday, this week, last week, this month, last month, this year,
-older and unknown. **No grouping** returns to a flat list. Hidden files (dot
-files and those named in a folder's `.hidden`) show with Ctrl+H.
+modified or kind; folders first. Group by type, date modified or size from
+**View → Group by** or by right-clicking empty space. The toolbar's
+stack icon toggle turns grouping on and off; it restores the last selected grouping
+(type by default). Grouping shows labelled sections with counts in lists
+and grids without changing the view. Folders stay in their own section
+first, and the chosen sort order applies inside each section. In a grid,
+each group has a header band and starts on a new row. Modified dates group
+into today, yesterday, this week, last week, this month, last month, this
+year, older and unknown. Hidden files (dot files and those named in a
+folder's `.hidden`) show with Ctrl+H.
 
 ### Text preview
 

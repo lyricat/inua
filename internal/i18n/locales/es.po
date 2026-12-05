@@ -1222,7 +1222,7 @@ msgstr "El historial, las ramas y los stashes del proyecto; lo que no se ha envi
 
 #: internal/apps/disk/rules.go:331
 #: internal/filesui/details.go:55
-#: internal/filesui/pane.go:1186
+#: internal/filesui/pane.go:1221
 #: internal/filesui/sidebar.go:46
 #: internal/filesui/tabs.go:97
 #: internal/filesui/window.go:320
@@ -3274,7 +3274,7 @@ msgid "%s in %s files · %s"
 msgstr "%s en %s archivos · %s"
 
 #: internal/diskui/window.go:563
-#: internal/filesui/pane.go:1672
+#: internal/filesui/pane.go:1709
 #: internal/ui/widgets.go:1049
 msgid "15:04"
 msgstr "15:04"
@@ -3317,7 +3317,7 @@ msgstr[0] "%d elemento más"
 msgstr[1] "%d elementos más"
 
 #: internal/diskui/window.go:877
-#: internal/filesui/pane.go:899
+#: internal/filesui/pane.go:908
 msgid "This folder is empty."
 msgstr "Esta carpeta está vacía."
 
@@ -3528,7 +3528,7 @@ msgstr "«%s» está protegido"
 #: internal/filesui/jobs.go:150
 #: internal/filesui/jobs.go:152
 #: internal/filesui/jobs.go:154
-#: internal/filesui/pane.go:1256
+#: internal/filesui/pane.go:1291
 msgid "%d item"
 msgid_plural "%d items"
 msgstr[0] "%d elemento"
@@ -3633,7 +3633,7 @@ msgstr "No van a la Papelera y no se puede deshacer."
 #: internal/filesui/window.go:790
 #: internal/mailui/actions.go:265
 #: internal/shell/commands.go:32
-#: ui/filespane.ui:287
+#: ui/filespane.ui:299
 msgid "Empty Trash"
 msgstr "Vaciar la papelera"
 
@@ -4211,9 +4211,13 @@ msgstr "Enlace roto"
 msgid "Folder"
 msgstr "Carpeta"
 
-#: internal/filesui/menubar.go:82
+#: internal/filesui/menubar.go:92
 msgid "List"
 msgstr ""
+
+#: internal/filesui/menubar.go:97
+msgid "Group by"
+msgstr "Agrupar por"
 
 #: internal/filesui/openwith.go:107
 #: internal/filesui/openwith.go:112
@@ -4231,86 +4235,86 @@ msgstr[1] "Abrir %d archivos con"
 msgid "Always open %s with it"
 msgstr "Abrir siempre %s con ella"
 
-#: internal/filesui/pane.go:423
+#: internal/filesui/pane.go:430
 msgid "%s → %s"
 msgstr "%s → %s"
 
-#: internal/filesui/pane.go:551
+#: internal/filesui/pane.go:559
 msgid "%s free"
 msgstr "%s libres"
 
-#: internal/filesui/pane.go:883
+#: internal/filesui/pane.go:892
 msgid "You may not read this folder."
 msgstr "No tiene permiso para leer esta carpeta."
 
-#: internal/filesui/pane.go:885
+#: internal/filesui/pane.go:894
 msgid "This folder does not exist."
 msgstr "Esta carpeta no existe."
 
-#: internal/filesui/pane.go:887
+#: internal/filesui/pane.go:896
 msgid "This folder cannot be read: %v"
 msgstr "No se puede leer esta carpeta: %v"
 
-#: internal/filesui/pane.go:889
+#: internal/filesui/pane.go:898
 msgid "Nothing here matches “%s”."
 msgstr "Nada aquí coincide con “%s”."
 
-#: internal/filesui/pane.go:891
+#: internal/filesui/pane.go:900
 msgid "Type to search below this folder."
 msgstr "Escriba para buscar dentro de esta carpeta."
 
-#: internal/filesui/pane.go:893
+#: internal/filesui/pane.go:902
 msgid "Nothing below this folder matches “%s”."
 msgstr "Nada dentro de esta carpeta coincide con “%s”."
 
-#: internal/filesui/pane.go:895
+#: internal/filesui/pane.go:904
 msgid "The trash is empty."
 msgstr "La Papelera está vacía."
 
-#: internal/filesui/pane.go:897
+#: internal/filesui/pane.go:906
 msgid "Only hidden files: %d of them (Ctrl+H shows them)."
 msgid_plural "Only hidden files: %d of them (Ctrl+H shows them)."
 msgstr[0] "Solo archivos ocultos: %d (Ctrl+H los muestra)."
 msgstr[1] "Solo archivos ocultos: %d (Ctrl+H los muestra)."
 
-#: internal/filesui/pane.go:1119
+#: internal/filesui/pane.go:1154
 #: internal/filesui/pathbar.go:169
 msgid "%s does not exist."
 msgstr "%s no existe."
 
-#: internal/filesui/pane.go:1202
+#: internal/filesui/pane.go:1237
 msgid "SEARCH"
 msgstr "BÚSQUEDA"
 
-#: internal/filesui/pane.go:1254
+#: internal/filesui/pane.go:1289
 msgid "%d found"
 msgid_plural "%d found"
 msgstr[0] "%d encontrado"
 msgstr[1] "%d encontrados"
 
-#: internal/filesui/pane.go:1268
+#: internal/filesui/pane.go:1303
 msgid "%d not of this kind"
 msgid_plural "%d not of this kind"
 msgstr[0] ""
 msgstr[1] ""
 
-#: internal/filesui/pane.go:1272
+#: internal/filesui/pane.go:1307
 msgid "%d hidden"
 msgid_plural "%d hidden"
 msgstr[0] "%d oculto"
 msgstr[1] "%d ocultos"
 
-#: internal/filesui/pane.go:1286
+#: internal/filesui/pane.go:1321
 msgid "%d selected"
 msgid_plural "%d selected"
 msgstr[0] "%d seleccionado"
 msgstr[1] "%d seleccionados"
 
-#: internal/filesui/pane.go:1409
+#: internal/filesui/pane.go:1445
 msgid "done"
 msgstr "listo"
 
-#: internal/filesui/pane.go:1674
+#: internal/filesui/pane.go:1711
 #: internal/lightui/pass.go:1175
 #: internal/lightui/sysmon.go:973
 #: internal/ui/settings_keyring.go:508
@@ -4318,7 +4322,7 @@ msgstr "listo"
 msgid "Jan 2 15:04"
 msgstr "2 Jan 15:04"
 
-#: internal/filesui/pane.go:1676
+#: internal/filesui/pane.go:1713
 #: internal/ui/shotdrawer.go:329
 msgid "Jan 2 2006"
 msgstr "2 Jan 2006"
@@ -4955,20 +4959,21 @@ msgid "Paste"
 msgstr "Pegar"
 
 #: internal/filesui/window.go:815
+#: ui/filespane.ui:183
 msgid "Group by type"
-msgstr ""
+msgstr "Agrupar por tipo"
 
 #: internal/filesui/window.go:816
 msgid "Group by date modified"
-msgstr ""
+msgstr "Agrupar por fecha de modificación"
 
 #: internal/filesui/window.go:817
 msgid "Group by size"
-msgstr ""
+msgstr "Agrupar por tamaño"
 
 #: internal/filesui/window.go:818
 msgid "No grouping"
-msgstr ""
+msgstr "Sin agrupar"
 
 #: internal/filesui/window.go:837
 msgid "Show in its folder"
@@ -19366,27 +19371,27 @@ msgstr "Copiar la ruta (Ctrl+Shift+C)"
 msgid "Terminal here (Ctrl+Alt+T)"
 msgstr "Terminal aquí (Ctrl+Alt+T)"
 
-#: ui/filespane.ui:199
+#: ui/filespane.ui:211
 msgid "List (Ctrl+1)"
 msgstr "Lista (Ctrl+1)"
 
-#: ui/filespane.ui:209
+#: ui/filespane.ui:221
 msgid "Grid (Ctrl+2)"
 msgstr "Cuadrícula (Ctrl+2)"
 
-#: ui/filespane.ui:221
+#: ui/filespane.ui:233
 msgid "Columns (Ctrl+3)"
 msgstr "Columnas (Ctrl+3)"
 
-#: ui/filespane.ui:311
+#: ui/filespane.ui:323
 msgid "Smaller (Ctrl+−)"
 msgstr "Más pequeño (Ctrl+−)"
 
-#: ui/filespane.ui:320
+#: ui/filespane.ui:332
 msgid "Normal size (Ctrl+0)"
 msgstr "Tamaño normal (Ctrl+0)"
 
-#: ui/filespane.ui:331
+#: ui/filespane.ui:343
 msgid "Bigger (Ctrl++)"
 msgstr "Más grande (Ctrl++)"
 

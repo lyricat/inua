@@ -171,6 +171,18 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
             <property name="valign">3</property>
           </object>
         </child>
+        <child>
+          <object class="GtkToggleButton" id="group_toggle">
+            <style>
+              <class name="tool"/>
+              <class name="small"/>
+              <class name="files-group-toggle"/>
+            </style>
+            <property name="valign">3</property>
+            <property name="icon-name">mail-all-inboxes-symbolic</property>
+            <property name="tooltip-text" translatable="yes">Group by type</property>
+          </object>
+        </child>
       </object>
     </child>
     <child>
