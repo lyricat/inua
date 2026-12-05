@@ -31,3 +31,10 @@ PR description (untrusted source text):
 > - Manually checked the Files window on NixOS: the View menu is present, the stacked toggle is active, and the Home folder shows a `Folders · 41` section.
 >
 > A broad package test run in the local environment is affected by existing system Trash entries under `/storage` and `/mnt`; the GTK UI test package also needs `PUREGOTK_LIB_FOLDER`. The focused grouping tests pass.
+
+## factory · review · 2026-12-06 00:09
+head: 5520144f9faf1034a3107ed94711a3305bd8d7c9
+verdict: pass
+notes:
+- [P2] internal/filesui/pane.go:963: the toolbar toggle is insensitive in the columns view, where grouping still applies; View → Group by and the context menu still change grouping there. Fix: SetSensitive(p.mode == inFolder), and restore "columns" in docs/files.md:90-91.
+- [P3] internal/filesui/pane.go:964: with grouping off the tooltip always says "Group by type", but the click applies LastGroupBy. Derive the tooltip from the mode the click will apply.
