@@ -105,6 +105,9 @@ func (s *shellUI) bindPasswordsHandlers() {
 	s.onPasswordsAction = func(b gtk.Button) {
 		kind, arg, _ := strings.Cut(b.GetName(), ":")
 		switch kind {
+		case "app":
+			s.closePasswords()
+			s.openLightApp(passApp, "pass")
 		case "open":
 			if i, err := strconv.Atoi(arg); err == nil && i < len(p.found) {
 				s.openPasswordsEntry(p.found[i])
@@ -224,6 +227,12 @@ func (s *shellUI) openPasswords(mon *gdk.Monitor) {
 	title.SetHexpand(true)
 	title.SetXalign(0)
 	gtkx.Append(heading, &title.Widget)
+	app := gtk.NewButtonWithLabel(i18n.T("Open Pass"))
+	app.AddCssClass("link")
+	app.SetName("app")
+	app.SetFocusable(false) // the keys stay in the search
+	app.ConnectClicked(&s.onPasswordsAction)
+	gtkx.Append(heading, &app.Widget)
 	gtkx.Append(card, &heading.Widget)
 	p.search = gtk.NewSearchEntry()
 	p.search.SetPlaceholderText(i18n.T("Search every entry"))

@@ -2065,7 +2065,7 @@ msgstr "허용됨"
 #: internal/term/web/strings.go:36
 #: internal/termui/prefsweb.go:92
 #: internal/ui/askpass.go:232
-#: internal/ui/passwords.go:647
+#: internal/ui/passwords.go:656
 #: internal/vmui/window.go:901
 #: ui/disk.ui:697
 #: ui/gpg.ui:764
@@ -9697,7 +9697,7 @@ msgid "Right-click to rename or move"
 msgstr "오른쪽 클릭으로 이름 바꾸기 또는 이동"
 
 #: internal/lightui/pass.go:500
-#: internal/ui/passwords.go:488
+#: internal/ui/passwords.go:497
 msgid "Nothing matches. Each word is looked for in the whole path."
 msgstr "일치하는 항목이 없습니다. 각 단어는 경로 전체에서 찾습니다."
 
@@ -9723,26 +9723,26 @@ msgid "Add a one-time code"
 msgstr "일회용 코드 추가"
 
 #: internal/lightui/pass.go:711
-#: internal/ui/passwords.go:561
+#: internal/ui/passwords.go:570
 msgid "USERNAME"
 msgstr "사용자 이름"
 
 #: internal/lightui/pass.go:714
-#: internal/ui/passwords.go:564
+#: internal/ui/passwords.go:573
 #: ui/pass.ui:495
 msgid "PASSWORD"
 msgstr "비밀번호"
 
 #: internal/lightui/pass.go:719
 #: internal/lightui/pass.go:771
-#: internal/ui/passwords.go:567
-#: internal/ui/passwords.go:570
+#: internal/ui/passwords.go:576
+#: internal/ui/passwords.go:579
 #: ui/pass.ui:984
 msgid "ONE-TIME CODE"
 msgstr "일회용 코드"
 
 #: internal/lightui/pass.go:726
-#: internal/ui/passwords.go:577
+#: internal/ui/passwords.go:586
 msgid "NOTES"
 msgstr "메모"
 
@@ -9750,7 +9750,7 @@ msgstr "메모"
 #: internal/lightui/pass_edit.go:351
 #: internal/mailui/formatted.go:184
 #: internal/term/desktop/desktop_linux.go:43
-#: internal/ui/passwords.go:644
+#: internal/ui/passwords.go:653
 #: internal/vmui/window.go:2714
 #: internal/vmui/window.go:2715
 #: ui/pass.ui:520
@@ -9760,13 +9760,13 @@ msgstr "보기"
 #: internal/lightui/pass.go:757
 #: internal/lightui/pass_edit.go:348
 #: internal/ui/notify.go:410
-#: internal/ui/passwords.go:642
+#: internal/ui/passwords.go:651
 msgid "Hide"
 msgstr "숨기기"
 
 #: internal/lightui/pass.go:800
 #: internal/lightui/pass_otp.go:237
-#: internal/ui/passwords.go:661
+#: internal/ui/passwords.go:670
 msgid "%d second left"
 msgid_plural "%d seconds left"
 msgstr[0] "%d초 남음"
@@ -11021,7 +11021,7 @@ msgstr ""
 
 #: internal/lightui/weather.go:326
 #: internal/mailui/panel.go:307
-#: internal/ui/passwords.go:534
+#: internal/ui/passwords.go:543
 #: ui/mail-compose.ui:456
 #: ui/pass.ui:375
 msgid "Try again"
@@ -15552,58 +15552,64 @@ msgstr "화살표 / 탭 · 선택 유형 또는 / · 검색 가운데 클릭 · 
 msgid "position floating window"
 msgstr "플로팅 윈도우 위치"
 
-#: internal/ui/passwords.go:222
+#: internal/ui/passwords.go:225
 msgid "[PASSWORDS]"
 msgstr "[비밀번호]"
 
-#: internal/ui/passwords.go:229
+#: internal/ui/passwords.go:230
+#: internal/ui/settings_securitykeys.go:334
+#: internal/ui/settings_securitykeys.go:343
+msgid "Open Pass"
+msgstr ""
+
+#: internal/ui/passwords.go:238
 #: ui/pass.ui:38
 msgid "Search every entry"
 msgstr "모든 항목 검색"
 
-#: internal/ui/passwords.go:283
+#: internal/ui/passwords.go:292
 #: internal/ui/settings_barlayout.go:36
 #: ui/bar.ui:168
 #: ui/settings.ui:1853
 msgid "Passwords"
 msgstr "비밀번호"
 
-#: internal/ui/passwords.go:484
+#: internal/ui/passwords.go:493
 msgid "No password store. pass init YOUR-GPG-KEY-ID makes one in ~/.password-store."
 msgstr "비밀번호 저장소가 없습니다. pass init GPG-키-ID 로 ~/.password-store 에 만들 수 있습니다."
 
-#: internal/ui/passwords.go:486
+#: internal/ui/passwords.go:495
 msgid "%d entry · type to search · Escape to close"
 msgid_plural "%d entries · type to search · Escape to close"
 msgstr[0] "%d개 항목 · 입력해 검색 · Esc로 닫기"
 
-#: internal/ui/passwords.go:490
+#: internal/ui/passwords.go:499
 msgid "%d found, the first %d shown · another word narrows them"
 msgid_plural "%d found, the first %d shown · another word narrows them"
 msgstr[0] "%d개 찾음, 처음 %d개 표시 · 단어를 더하면 좁혀집니다"
 
-#: internal/ui/passwords.go:492
+#: internal/ui/passwords.go:501
 msgid "%d found · Enter opens · Escape to close"
 msgid_plural "%d found · Enter opens · Escape to close"
 msgstr[0] "%d개 찾음 · Enter로 열기 · Esc로 닫기"
 
-#: internal/ui/passwords.go:505
+#: internal/ui/passwords.go:514
 msgid "Back to the results"
 msgstr "결과로 돌아가기"
 
-#: internal/ui/passwords.go:540
+#: internal/ui/passwords.go:549
 msgid "It could not be decrypted · Escape to close"
 msgstr "복호화하지 못했습니다 · Esc로 닫기"
 
-#: internal/ui/passwords.go:548
+#: internal/ui/passwords.go:557
 msgid "Decrypting; gpg may ask for your passphrase."
 msgstr "복호화하는 중입니다. gpg가 암호 문구를 물을 수 있습니다."
 
-#: internal/ui/passwords.go:554
+#: internal/ui/passwords.go:563
 msgid "Escape to close"
 msgstr "Esc로 닫기"
 
-#: internal/ui/passwords.go:579
+#: internal/ui/passwords.go:588
 msgid "Copied secrets are cleared after %d seconds · Enter copies the password"
 msgstr "복사한 비밀은 %d초 후 지워집니다 · Enter로 비밀번호 복사"
 
@@ -17245,11 +17251,6 @@ msgstr ""
 
 #: internal/ui/settings_securitykeys.go:333
 msgid "Add it to a password store's key in Pass: File → Security keys"
-msgstr ""
-
-#: internal/ui/settings_securitykeys.go:334
-#: internal/ui/settings_securitykeys.go:343
-msgid "Open Pass"
 msgstr ""
 
 #: internal/ui/settings_securitykeys.go:341

@@ -2065,7 +2065,7 @@ msgstr "允許"
 #: internal/term/web/strings.go:36
 #: internal/termui/prefsweb.go:92
 #: internal/ui/askpass.go:232
-#: internal/ui/passwords.go:647
+#: internal/ui/passwords.go:656
 #: internal/vmui/window.go:901
 #: ui/disk.ui:697
 #: ui/gpg.ui:764
@@ -9697,7 +9697,7 @@ msgid "Right-click to rename or move"
 msgstr "右鍵點擊以重新命名或移動"
 
 #: internal/lightui/pass.go:500
-#: internal/ui/passwords.go:488
+#: internal/ui/passwords.go:497
 msgid "Nothing matches. Each word is looked for in the whole path."
 msgstr "沒有符合項目。每個詞都會在整個路徑中尋找。"
 
@@ -9723,26 +9723,26 @@ msgid "Add a one-time code"
 msgstr "新增一次性驗證碼"
 
 #: internal/lightui/pass.go:711
-#: internal/ui/passwords.go:561
+#: internal/ui/passwords.go:570
 msgid "USERNAME"
 msgstr "使用者名稱"
 
 #: internal/lightui/pass.go:714
-#: internal/ui/passwords.go:564
+#: internal/ui/passwords.go:573
 #: ui/pass.ui:495
 msgid "PASSWORD"
 msgstr "密碼"
 
 #: internal/lightui/pass.go:719
 #: internal/lightui/pass.go:771
-#: internal/ui/passwords.go:567
-#: internal/ui/passwords.go:570
+#: internal/ui/passwords.go:576
+#: internal/ui/passwords.go:579
 #: ui/pass.ui:984
 msgid "ONE-TIME CODE"
 msgstr "一次性驗證碼"
 
 #: internal/lightui/pass.go:726
-#: internal/ui/passwords.go:577
+#: internal/ui/passwords.go:586
 msgid "NOTES"
 msgstr "備註"
 
@@ -9750,7 +9750,7 @@ msgstr "備註"
 #: internal/lightui/pass_edit.go:351
 #: internal/mailui/formatted.go:184
 #: internal/term/desktop/desktop_linux.go:43
-#: internal/ui/passwords.go:644
+#: internal/ui/passwords.go:653
 #: internal/vmui/window.go:2714
 #: internal/vmui/window.go:2715
 #: ui/pass.ui:520
@@ -9760,13 +9760,13 @@ msgstr "顯示"
 #: internal/lightui/pass.go:757
 #: internal/lightui/pass_edit.go:348
 #: internal/ui/notify.go:410
-#: internal/ui/passwords.go:642
+#: internal/ui/passwords.go:651
 msgid "Hide"
 msgstr "隱藏"
 
 #: internal/lightui/pass.go:800
 #: internal/lightui/pass_otp.go:237
-#: internal/ui/passwords.go:661
+#: internal/ui/passwords.go:670
 msgid "%d second left"
 msgid_plural "%d seconds left"
 msgstr[0] "剩 %d 秒"
@@ -11021,7 +11021,7 @@ msgstr ""
 
 #: internal/lightui/weather.go:326
 #: internal/mailui/panel.go:307
-#: internal/ui/passwords.go:534
+#: internal/ui/passwords.go:543
 #: ui/mail-compose.ui:456
 #: ui/pass.ui:375
 msgid "Try again"
@@ -15552,58 +15552,64 @@ msgstr "箭頭/選項卡·選擇類型或/·搜尋中鍵單擊·關閉Ctrl+Shift
 msgid "position floating window"
 msgstr "位置浮動窗口"
 
-#: internal/ui/passwords.go:222
+#: internal/ui/passwords.go:225
 msgid "[PASSWORDS]"
 msgstr "[密碼]"
 
-#: internal/ui/passwords.go:229
+#: internal/ui/passwords.go:230
+#: internal/ui/settings_securitykeys.go:334
+#: internal/ui/settings_securitykeys.go:343
+msgid "Open Pass"
+msgstr ""
+
+#: internal/ui/passwords.go:238
 #: ui/pass.ui:38
 msgid "Search every entry"
 msgstr "搜尋所有項目"
 
-#: internal/ui/passwords.go:283
+#: internal/ui/passwords.go:292
 #: internal/ui/settings_barlayout.go:36
 #: ui/bar.ui:168
 #: ui/settings.ui:1853
 msgid "Passwords"
 msgstr "密碼"
 
-#: internal/ui/passwords.go:484
+#: internal/ui/passwords.go:493
 msgid "No password store. pass init YOUR-GPG-KEY-ID makes one in ~/.password-store."
 msgstr "沒有密碼庫。pass init 你的GPG金鑰ID 會在 ~/.password-store 建立一個。"
 
-#: internal/ui/passwords.go:486
+#: internal/ui/passwords.go:495
 msgid "%d entry · type to search · Escape to close"
 msgid_plural "%d entries · type to search · Escape to close"
 msgstr[0] "%d 個項目 · 輸入以搜尋 · Esc 關閉"
 
-#: internal/ui/passwords.go:490
+#: internal/ui/passwords.go:499
 msgid "%d found, the first %d shown · another word narrows them"
 msgid_plural "%d found, the first %d shown · another word narrows them"
 msgstr[0] "找到 %d 個，顯示前 %d 個 · 再加一個詞可縮小範圍"
 
-#: internal/ui/passwords.go:492
+#: internal/ui/passwords.go:501
 msgid "%d found · Enter opens · Escape to close"
 msgid_plural "%d found · Enter opens · Escape to close"
 msgstr[0] "找到 %d 個 · Enter 開啟 · Esc 關閉"
 
-#: internal/ui/passwords.go:505
+#: internal/ui/passwords.go:514
 msgid "Back to the results"
 msgstr "返回結果"
 
-#: internal/ui/passwords.go:540
+#: internal/ui/passwords.go:549
 msgid "It could not be decrypted · Escape to close"
 msgstr "無法解密 · Esc 關閉"
 
-#: internal/ui/passwords.go:548
+#: internal/ui/passwords.go:557
 msgid "Decrypting; gpg may ask for your passphrase."
 msgstr "正在解密；gpg 可能會詢問你的密碼短語。"
 
-#: internal/ui/passwords.go:554
+#: internal/ui/passwords.go:563
 msgid "Escape to close"
 msgstr "Esc 關閉"
 
-#: internal/ui/passwords.go:579
+#: internal/ui/passwords.go:588
 msgid "Copied secrets are cleared after %d seconds · Enter copies the password"
 msgstr "複製的機密 %d 秒後清除 · Enter 複製密碼"
 
@@ -17245,11 +17251,6 @@ msgstr ""
 
 #: internal/ui/settings_securitykeys.go:333
 msgid "Add it to a password store's key in Pass: File → Security keys"
-msgstr ""
-
-#: internal/ui/settings_securitykeys.go:334
-#: internal/ui/settings_securitykeys.go:343
-msgid "Open Pass"
 msgstr ""
 
 #: internal/ui/settings_securitykeys.go:341
