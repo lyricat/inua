@@ -16,10 +16,9 @@ import (
 
 // The agents at the foot of column 1, its bottom left, as the web
 // terminal's Agents tab lists them: every agent running, in three groups
-// that fold as an accordion (one open at a time, or none), each under a
-// head with its square, its name and how many it holds. Those that need
-// you or are done first, open; those working and those idle after,
-// folded. A row is a pane's row of column 2, and a click shows the pane.
+// that fold each on its own, each under a head with its square, its name
+// and how many it holds. Those that need you or are done first and those
+// working after, open; those idle last, folded. A row is a pane's row of column 2, and a click shows the pane.
 
 // agentGroups are the groups, in order, with the states each holds.
 var agentGroups = [3][]agent.State{
@@ -104,14 +103,11 @@ func (l *agentList) build(a *App, ui *gtkx.Builder) {
 		g.reveal.SetTransitionDuration(160)
 		g.reveal.SetChild(&body.Widget)
 		box.Append(&g.reveal.Widget)
-		g.setOpen(i == 0)
+		g.setOpen(i < 2)
 	}
 	l.onHead = func(b gtk.Button) {
 		if i, ok := l.heads[b.GoPointer()]; ok {
-			open := !l.groups[i].reveal.GetRevealChild()
-			for k := range l.groups {
-				l.groups[k].setOpen(k == i && open)
-			}
+			l.groups[i].setOpen(!l.groups[i].reveal.GetRevealChild())
 		}
 	}
 	l.onRow = func(b gtk.Button) {

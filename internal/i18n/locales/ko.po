@@ -385,7 +385,7 @@ msgstr "%s에서 온 파일"
 #: internal/shell/launcher_actions.go:61
 #: internal/shell/wifi.go:62
 #: internal/term/web/web.go:141
-#: internal/termui/agentlist.go:163
+#: internal/termui/agentlist.go:159
 #: internal/ui/record.go:157
 #: internal/ui/system_ipc.go:241
 #: internal/vmui/window.go:2710
@@ -11945,7 +11945,7 @@ msgid "Hide the details"
 msgstr ""
 
 #: internal/mailui/reader.go:659
-#: internal/termui/agentlist.go:160
+#: internal/termui/agentlist.go:156
 msgid "Fold"
 msgstr "접기"
 
@@ -14401,28 +14401,28 @@ msgstr ""
 msgid "That token is not right. The link may be an old one, from before New link."
 msgstr ""
 
-#: internal/termui/agentlist.go:63
+#: internal/termui/agentlist.go:62
 msgid "Needs you"
 msgstr "응답 필요"
 
-#: internal/termui/agentlist.go:63
+#: internal/termui/agentlist.go:62
 #: internal/vmui/window.go:2318
 msgid "Working"
 msgstr "작업 중"
 
-#: internal/termui/agentlist.go:63
+#: internal/termui/agentlist.go:62
 msgid "Idle"
 msgstr "대기"
 
-#: internal/termui/agentlist.go:65
+#: internal/termui/agentlist.go:64
 msgid "Nobody needs you. Stretch a little."
 msgstr "찾는 이가 없어요. 기지개 한번 켜세요."
 
-#: internal/termui/agentlist.go:66
+#: internal/termui/agentlist.go:65
 msgid "Nothing is cooking."
 msgstr "끓고 있는 건 없어요."
 
-#: internal/termui/agentlist.go:67
+#: internal/termui/agentlist.go:66
 msgid "Nobody is slacking off."
 msgstr "노는 사람이 없어요."
 

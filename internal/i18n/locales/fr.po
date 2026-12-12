@@ -385,7 +385,7 @@ msgstr "Un fichier de %s"
 #: internal/shell/launcher_actions.go:61
 #: internal/shell/wifi.go:62
 #: internal/term/web/web.go:141
-#: internal/termui/agentlist.go:163
+#: internal/termui/agentlist.go:159
 #: internal/ui/record.go:157
 #: internal/ui/system_ipc.go:241
 #: internal/vmui/window.go:2710
@@ -12008,7 +12008,7 @@ msgid "Hide the details"
 msgstr ""
 
 #: internal/mailui/reader.go:659
-#: internal/termui/agentlist.go:160
+#: internal/termui/agentlist.go:156
 msgid "Fold"
 msgstr "Replier"
 
@@ -14477,28 +14477,28 @@ msgstr ""
 msgid "That token is not right. The link may be an old one, from before New link."
 msgstr ""
 
-#: internal/termui/agentlist.go:63
+#: internal/termui/agentlist.go:62
 msgid "Needs you"
 msgstr "Vous attend"
 
-#: internal/termui/agentlist.go:63
+#: internal/termui/agentlist.go:62
 #: internal/vmui/window.go:2318
 msgid "Working"
 msgstr "En cours"
 
-#: internal/termui/agentlist.go:63
+#: internal/termui/agentlist.go:62
 msgid "Idle"
 msgstr "Inactif"
 
-#: internal/termui/agentlist.go:65
+#: internal/termui/agentlist.go:64
 msgid "Nobody needs you. Stretch a little."
 msgstr "Personne ne vous attend. Étirez-vous un peu."
 
-#: internal/termui/agentlist.go:66
+#: internal/termui/agentlist.go:65
 msgid "Nothing is cooking."
 msgstr "Rien ne mijote."
 
-#: internal/termui/agentlist.go:67
+#: internal/termui/agentlist.go:66
 msgid "Nobody is slacking off."
 msgstr "Personne ne se tourne les pouces."
 
