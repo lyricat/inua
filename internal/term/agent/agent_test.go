@@ -1,10 +1,13 @@
 package agent
 
 import (
+	"io/fs"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
+
+	"github.com/lyricat/inua/ui"
 )
 
 func load(t *testing.T, dir string) *Set {
@@ -24,6 +27,8 @@ func TestDetect(t *testing.T) {
 		want     string
 	}{
 		{[]string{"/home/me/.local/bin/claude"}, "", "claude"},
+		{[]string{"/home/me/.local/bin/agy"}, "", "agy"},
+		{[]string{"/home/me/.local/bin/grok", "--continue"}, "", "grok"},
 		{[]string{"node", "/usr/lib/node_modules/.bin/codex", "--full-auto"}, "", "codex"},
 		{[]string{"python3", "-m", "aider"}, "", "aider"}, // python -m aider runs aider
 		{[]string{"cursor-agent"}, "", "cursor"},
@@ -101,7 +106,7 @@ func TestScreenState(t *testing.T) {
 	}
 }
 
-// The screens below are as opencode, pi and Mister Morph draw them.
+// The screens below are as Antigravity CLI, Grok, opencode, pi and Mister Morph draw them.
 func TestScreenStateOthers(t *testing.T) {
 	s := load(t, "")
 	for _, c := range []struct {
@@ -110,6 +115,19 @@ func TestScreenStateOthers(t *testing.T) {
 		want   State
 		ask    string
 	}{
+		{"agy", []string{"● Running (go test ./...)", "⣟  Running command...", "└ Tip: When reviewing a file edit, press f to see the full diff.", "────────────", ">", "────────────", "esc to cancel                                  Gemini 4 Carbon · medium"}, Working, ""},
+		{"agy", []string{"⣽  Loading...", "────────────", ">", "────────────"}, Working, ""},
+		{"agy", []string{"Edit: internal/term/host/agents.go", "Accept this file edit?", "> 1. Yes, accept this change", "  2. No, reject this change", "  3. No, and tell Antigravity CLI what to do differently"}, Blocked, "Accept this file edit?"},
+		{"agy", []string{"$ rm -rf build", "Run this command?", "> 1. Yes", "  2. Yes, and always allow in this conversation for commands that start with 'rm'", "  3. No, and tell Antigravity CLI what to do differently"}, Blocked, "Run this command?"},
+		{"agy", []string{"Which layout should the guide use?", "> 1. Steps", "  2. One page", "  3. Write-in", "  ↑/↓ Navigate · enter Submit · esc Skip"}, Blocked, "Which layout should the guide use?"},
+		{"agy", []string{"┃ Auto is now the default agent mode", "┃ esc to dismiss", "────────────", ">", "────────────", "? for shortcuts                                Gemini 4 Carbon · medium"}, "", ""},
+		{"agy", []string{"⎿  Interrupted · What should Antigravity CLI do instead?", "────────────", ">", "────────────", "? for shortcuts                                Gemini 4 Carbon · medium"}, "", ""},
+		{"grok", []string{"  Read src/main.rs", "", "⠋ Responding…  4s · 1.2k tokens  [stop]", "", "❯ "}, Working, ""},
+		{"grok", []string{"⠙ Running cargo test  12s"}, Working, ""}, // a narrow pane without [stop]
+		{"grok", []string{"╭──────────────────────────────────────────╮", "│ Allow `rm -rf build`?                    │", "│                                          │", "│ ❯ 1. Allow once                          │", "│   2. Always allow this command           │", "│   3. No, reject (type to add feedback)   │", "╰──────────────────────────────────────────╯"}, Blocked, "Allow `rm -rf build`?"},
+		{"grok", []string{"╭──────────────────────────────────────────╮", "│ Which database should we use?            │", "│ ❯ 1. SQLite                              │", "│   2. PostgreSQL                          │", "│   3. Type your answer here               │", "╰──────────────────────────────────────────╯"}, Blocked, "Which database should we use?"},
+		{"grok", []string{"Do you trust the contents of this directory?", "Grok Build may run or modify contents in this directory,", "❯ Yes, proceed"}, Blocked, "Do you trust the contents of this directory?"},
+		{"grok", []string{"Worked for 12s", "", "❯ ", "  Auto-review · grok-4 · ~/src/app"}, "", ""},
 		{"opencode", []string{"  Read main.go", "", "┃ Fix the tests", "┃", "┃ Build  claude-sonnet", "", " ⣾ esc interrupt          ~/src/app"}, Working, ""},
 		{"opencode", []string{" ⣾ esc again to interrupt"}, Working, ""},
 		{"opencode", []string{"△ Permission required", "  # rm -rf build", "", "Allow once  Allow always  Reject", "⇆ select  enter confirm"}, Blocked, "△ Permission required"},
@@ -204,5 +222,16 @@ func TestStateOnShortScreen(t *testing.T) {
 	screen := append([]string{"● Done thinking", "✻ Working (esc to interrupt)"}, make([]string, 30)...)
 	if st, _ := m.State(screen); st != Working {
 		t.Errorf("inline near the top: %q", st)
+	}
+}
+
+func TestBuiltinIcons(t *testing.T) {
+	for _, m := range load(t, "").list {
+		if m.Icon == "" {
+			continue
+		}
+		if _, err := fs.Stat(ui.FS, "icons/"+m.Icon+"-symbolic.svg"); err != nil {
+			t.Errorf("%s: icon %s: %v", m.Type, m.Icon, err)
+		}
 	}
 }

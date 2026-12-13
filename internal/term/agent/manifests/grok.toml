@@ -1,0 +1,40 @@
+type = "grok"
+name = "Grok"
+icon = "agent-grok"
+process = ["grok"]
+resume = "grok --continue"
+
+# Asking: a permission card, a question card, an MCP elicitation card, a
+# plan approval, trusting a folder, or stopping subagents on cancel.
+[[state]]
+state = "blocked"
+lines = 22
+any = [
+  "Allow once",
+  "Always allow this command",
+  "No, reject (type to add feedback)",
+  "Type your answer here",
+  "←/→ question",
+  "accept / toggle",
+  "Plan approval required",
+  "Pending: plan approval",
+  "Pending: question",
+  "Type revision notes…",
+  "approve w/ comments",
+  "Do you trust the contents of this directory?",
+  "Trust this folder?",
+  "Subagents are still running. Stop them?",
+]
+
+# Working: its shortcuts bar's "cancel the turn", or its turn status row
+# ("[stop]", or a braille spinner and activity) above the prompt.
+[[state]]
+state = "working"
+lines = 4
+any = ["cancel the turn"]
+
+[[state]]
+state = "working"
+lines = 20
+any = [" [stop]"]
+match = ['^\s*[\x{2801}-\x{28ff}] [A-Z]']

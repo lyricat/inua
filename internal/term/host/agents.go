@@ -188,9 +188,9 @@ func (h *Host) programNotes(p *pane, ns []vt.Notification) {
 			// A state the agent's own notification will tell of.
 			var s agent.State
 			switch {
-			case strings.Contains(low, "permission") || strings.Contains(low, "needs your"):
+			case strings.Contains(low, "permission") || strings.Contains(low, "needs your") || strings.Contains(low, "approval required"):
 				s = agent.Blocked
-			case strings.Contains(low, "waiting for your input"):
+			case strings.Contains(low, "waiting for your input") || strings.Contains(low, "turn complete"):
 				s = agent.Idle
 			}
 			if s != "" {

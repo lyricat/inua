@@ -1,0 +1,58 @@
+type = "agy"
+name = "Antigravity CLI"
+icon = "agent-agy"
+color = "#3186ff"
+process = ["agy"]
+resume = "agy --continue"
+
+# Asking: a tool, file edit, command, URL or elevation confirmation, a
+# question picker ("3. Write-in", "[ ] Write-in", "Your answer:",
+# "Question 1/2:"), an artifact review ("Action required ("), or trusting a
+# project.
+[[state]]
+state = "blocked"
+lines = 20
+any = [
+  "Accept this file edit?",
+  "Run this command?",
+  "Allow calling this tool?",
+  "Allow access to this URL?",
+  "Allow access to this file?",
+  "Allow creation of this file?",
+  "Allow administrator elevation?",
+  "Allow sandbox bypass for command execution?",
+  "Grant requested permission?",
+  "Do you want to proceed?",
+  "Do you trust the contents of this project?",
+  "Yes, accept this change",
+  "No, reject this change",
+  "Yes, allow ",
+  "Yes, grant permission for ",
+  "Yes, and always allow",
+  "No, and tell Antigravity CLI",
+  "Expanded Tool Permission Editor",
+  "Action required (",
+]
+match = [
+  '^\s*>?\s*1\.\s+Yes\b',
+  '^\s*>?\s*(?:\d+\.|\[[ x✓]\])\s+Write-in$',
+  '^\s*Your answer:',
+  '^Question \d+/\d+:',
+]
+
+# Working: its footer's "esc to cancel" or active subagent count, or its
+# braille spinner row ("⣟  Running command...", "⣽  Loading...") above the
+# prompt.
+[[state]]
+state = "working"
+lines = 4
+match = [
+  '^(?i)esc to cancel\b',
+  '\b[1-9]\d* subagent\(s\)',
+]
+
+[[state]]
+state = "working"
+lines = 12
+any = ["esc to interrupt"]
+match = ['^\s*[\x{2801}-\x{28ff}]\s+\S']

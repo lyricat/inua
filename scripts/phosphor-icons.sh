@@ -378,6 +378,8 @@ if [ "$weight" = regular ] && [ -n "${LOBEHUB_ICONS:-}" ]; then
 claude        claudecode
 codex         codex
 gemini        geminicli
+agy           antigravity
+grok          grok
 opencode      opencode
 amp           amp
 cursor        cursor
