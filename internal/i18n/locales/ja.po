@@ -1850,7 +1850,7 @@ msgstr "はい"
 
 #: internal/asker/asker.go:142
 #: internal/asker/asker.go:146
-#: internal/term/web/strings.go:72
+#: internal/term/web/strings.go:73
 msgid "No"
 msgstr "いいえ"
 
@@ -2900,7 +2900,7 @@ msgid "Opens folders"
 msgstr "フォルダーを開く"
 
 #: internal/desktop/defaults.go:39
-#: internal/term/web/strings.go:101
+#: internal/term/web/strings.go:102
 #: internal/termui/app.go:117
 #: internal/termui/app.go:153
 #: internal/termui/app.go:360
@@ -2978,7 +2978,7 @@ msgid "Disk Usage"
 msgstr "ディスク使用量"
 
 #: internal/diskui/details.go:47
-#: internal/term/web/strings.go:98
+#: internal/term/web/strings.go:99
 #: internal/termui/prefs.go:146
 #: internal/viewerui/app.go:848
 #: internal/viewerui/app.go:866
@@ -3526,7 +3526,7 @@ msgstr[0] "%d 項目"
 #: internal/filesui/cards.go:373
 #: internal/filesui/cards.go:775
 #: internal/filesui/renamemany.go:38
-#: internal/term/web/strings.go:89
+#: internal/term/web/strings.go:90
 #: internal/termui/keys.go:423
 msgid "Rename"
 msgstr "名前を変更"
@@ -3982,7 +3982,7 @@ msgstr "フォルダー"
 #: internal/filesui/details.go:51
 #: internal/lightui/sysmon.go:793
 #: internal/mailui/window.go:251
-#: internal/term/web/strings.go:52
+#: internal/term/web/strings.go:53
 msgid "FILES"
 msgstr "ファイル"
 
@@ -4348,7 +4348,7 @@ msgid "Tidy with AI…"
 msgstr "AI で整理…"
 
 #: internal/filesui/pathbar.go:165
-#: internal/term/host/sessions.go:273
+#: internal/term/host/sessions.go:278
 msgid "%s is not a folder."
 msgstr "%sはフォルダーではありません。"
 
@@ -8219,7 +8219,7 @@ msgid "The game could not open to the network: %v"
 msgstr "ネットワークに公開できませんでした: %v"
 
 #: internal/gamesui/fortune_host.go:143
-#: internal/term/web/strings.go:58
+#: internal/term/web/strings.go:59
 msgid "Host"
 msgstr "ホスト"
 
@@ -8730,7 +8730,7 @@ msgstr "フォーカスのオンまたはオフ"
 #: internal/shell/commands.go:33
 #: internal/shell/dock.go:311
 #: internal/term/settings/settings.go:126
-#: internal/term/web/strings.go:96
+#: internal/term/web/strings.go:97
 #: internal/termui/headmenu.go:110
 #: internal/ui/systemmenu.go:80
 #: ui/control.ui:58
@@ -9003,7 +9003,7 @@ msgid "Enter a valid expression."
 msgstr "有効な式を入力してください。"
 
 #: internal/lightui/calculator.go:414
-#: internal/term/web/strings.go:94
+#: internal/term/web/strings.go:95
 msgid "Select all"
 msgstr "すべて選択"
 
@@ -9781,7 +9781,7 @@ msgstr "新しいパス。別の名前なら名前の変更、別のカテゴリ
 
 #: internal/lightui/pass.go:894
 #: internal/lightui/pass.go:898
-#: internal/term/web/strings.go:65
+#: internal/term/web/strings.go:66
 msgid "Move"
 msgstr "移動"
 
@@ -10340,6 +10340,7 @@ msgid "Peak"
 msgstr "ピーク"
 
 #: internal/lightui/sysmon.go:794
+#: internal/term/host/agents.go:242
 msgid "Command"
 msgstr "コマンド"
 
@@ -11115,7 +11116,7 @@ msgid "Unknown building block %q"
 msgstr "不明な部品 %q"
 
 #: internal/lightui/workshop.go:988
-#: internal/term/web/strings.go:81
+#: internal/term/web/strings.go:82
 #: internal/ui/askpass.go:303
 #: internal/ui/settings_card.go:624
 msgid "OK"
@@ -11124,7 +11125,7 @@ msgstr "わかりました"
 #: internal/lightui/workshop_blocks.go:442
 #: internal/mailui/settings.go:612
 #: internal/mailui/welcome.go:823
-#: internal/term/web/strings.go:93
+#: internal/term/web/strings.go:94
 #: internal/ui/settings_ai.go:530
 #: internal/ui/settings_securitykeys.go:318
 #: ui/clock.ui:252
@@ -11523,7 +11524,7 @@ msgid "Show AI's suggestion again"
 msgstr "AI の提案をもう一度表示"
 
 #: internal/mailui/compose_ai.go:227
-#: internal/term/web/strings.go:123
+#: internal/term/web/strings.go:124
 msgid "Yours"
 msgstr "元の文"
 
@@ -12200,7 +12201,7 @@ msgid "Off: a conversation stays unread until you mark it (U)."
 msgstr "オフ：自分で既読にする (U) まで未読のままです。"
 
 #: internal/mailui/settings.go:475
-#: internal/term/web/strings.go:103
+#: internal/term/web/strings.go:104
 #: ui/settings.ui:273
 msgid "Text size"
 msgstr "文字の大きさ"
@@ -13245,7 +13246,7 @@ msgstr "スクリーン"
 
 #: internal/shell/card.go:195
 #: internal/shell/cardterm.go:142
-#: internal/term/web/strings.go:108
+#: internal/term/web/strings.go:109
 msgid "Theme"
 msgstr "テーマ"
 
@@ -13462,7 +13463,7 @@ msgid "Go to Workspace %s"
 msgstr "ワークスペース%sに移動します"
 
 #: internal/shell/commands.go:74
-#: internal/term/web/strings.go:121
+#: internal/term/web/strings.go:122
 msgid "Workspace"
 msgstr "ワークスペース"
 
@@ -13656,7 +13657,7 @@ msgid "Copy Address"
 msgstr "アドレスをコピー"
 
 #: internal/shell/notify.go:16
-#: internal/term/web/strings.go:125
+#: internal/term/web/strings.go:126
 msgid "now"
 msgstr "今"
 
@@ -13815,13 +13816,18 @@ msgstr "接続されませんでした (NetworkManager の理由 %d)。"
 msgid "Not connected: %s"
 msgstr "接続できませんでした: %s"
 
-#: internal/term/host/agents.go:168
-msgid "%s needs you"
-msgstr "%s が応答を待っています"
-
-#: internal/term/host/agents.go:170
+#: internal/term/host/agents.go:244
+#: internal/term/host/agents.go:324
 msgid "%s is done"
 msgstr "%s が完了しました"
+
+#: internal/term/host/agents.go:246
+msgid "%s failed (exit %d)"
+msgstr "%s が失敗しました（終了 %d）"
+
+#: internal/term/host/agents.go:322
+msgid "%s needs you"
+msgstr "%s が応答を待っています"
 
 #: internal/term/host/secrets.go:40
 msgid "%s asks for your passphrase"
@@ -13835,11 +13841,11 @@ msgstr "%sからの確認"
 msgid "inua-keyring asks for your passphrase, for %s"
 msgstr "inua-keyringが%sのパスフレーズを求めています"
 
-#: internal/term/host/sessions.go:270
+#: internal/term/host/sessions.go:275
 msgid "No folder given."
 msgstr "フォルダーが指定されていません。"
 
-#: internal/term/host/sessions.go:317
+#: internal/term/host/sessions.go:330
 #: ui/connect.ui:851
 msgid "Commands"
 msgstr "コマンド"
@@ -13893,7 +13899,7 @@ msgid "New session in this workspace"
 msgstr "このワークスペースに新しいセッション"
 
 #: internal/term/settings/settings.go:104
-#: internal/term/web/strings.go:70
+#: internal/term/web/strings.go:71
 #: internal/termui/columns.go:178
 #: internal/ui/overview.go:815
 msgid "New workspace"
@@ -13964,7 +13970,7 @@ msgid "Copy mode"
 msgstr "コピーモード"
 
 #: internal/term/settings/settings.go:123
-#: internal/term/web/strings.go:90
+#: internal/term/web/strings.go:91
 #: internal/termui/keys.go:395
 msgid "Rename the session"
 msgstr "セッション名を変更"
@@ -14034,7 +14040,7 @@ msgid "Add a snippet"
 msgstr "スニペットを追加"
 
 #: internal/term/web/strings.go:20
-#: internal/termui/agents.go:302
+#: internal/termui/agents.go:308
 msgid "Agents"
 msgstr "エージェント"
 
@@ -14098,7 +14104,7 @@ msgid "Cursor blinks"
 msgstr "カーソルの点滅"
 
 #: internal/term/web/strings.go:42
-#: internal/termui/agents.go:46
+#: internal/termui/agents.go:52
 msgid "DONE"
 msgstr "完了"
 
@@ -14120,272 +14126,279 @@ msgid "Drawn by the graphics chip: the fast way."
 msgstr "グラフィックチップが描画：速い方法です。"
 
 #: internal/term/web/strings.go:48
+#: internal/termui/agents.go:37
+#: internal/termui/agents.go:39
+#: internal/termui/agents.go:50
+msgid "EXITED %d"
+msgstr "終了 %d"
+
+#: internal/term/web/strings.go:49
 msgid "Encryption"
 msgstr "暗号化"
 
-#: internal/term/web/strings.go:49
+#: internal/term/web/strings.go:50
 msgid "Esc, Tab, Ctrl, the arrows and the rest a touch keyboard lacks."
 msgstr "Esc、Tab、Ctrl、矢印など、タッチキーボードにないキー。"
 
-#: internal/term/web/strings.go:50
+#: internal/term/web/strings.go:51
 msgid "Everything from this pane since it opened here."
 msgstr "ここで開いてからこのペインから届いたすべて。"
 
-#: internal/term/web/strings.go:51
+#: internal/term/web/strings.go:52
 msgid "Explain it first, before you change anything."
 msgstr "変更する前に、まず説明してください。"
 
-#: internal/term/web/strings.go:53
+#: internal/term/web/strings.go:54
 msgid "First load"
 msgstr "最初の読み込み"
 
-#: internal/term/web/strings.go:54
+#: internal/term/web/strings.go:55
 #: internal/termui/prefs.go:142
 msgid "Font"
 msgstr "フォント"
 
-#: internal/term/web/strings.go:55
+#: internal/term/web/strings.go:56
 msgid "Function"
 msgstr "ファンクション"
 
-#: internal/term/web/strings.go:56
+#: internal/term/web/strings.go:57
 msgid "Go"
 msgstr "移動"
 
-#: internal/term/web/strings.go:57
+#: internal/term/web/strings.go:58
 msgid "Go to a folder or a file"
 msgstr "フォルダーまたはファイルへ移動"
 
-#: internal/term/web/strings.go:59
-#: internal/termui/agents.go:48
+#: internal/term/web/strings.go:60
+#: internal/termui/agents.go:54
 msgid "IDLE"
 msgstr "待機"
 
-#: internal/term/web/strings.go:60
+#: internal/term/web/strings.go:61
 msgid "INFO"
 msgstr "情報"
 
-#: internal/term/web/strings.go:61
+#: internal/term/web/strings.go:62
 #: internal/termui/prefs.go:206
 #: ui/gpg.ui:1145
 msgid "KEYS"
 msgstr "鍵"
 
-#: internal/term/web/strings.go:62
+#: internal/term/web/strings.go:63
 msgid "Key panel"
 msgstr "キーパネル"
 
-#: internal/term/web/strings.go:63
+#: internal/term/web/strings.go:64
 #: internal/ui/systemmenu.go:36
 #: ui/settings.ui:6980
 msgid "Keyboard"
 msgstr "キーボード"
 
-#: internal/term/web/strings.go:64
+#: internal/term/web/strings.go:65
 msgid "Keys above the keyboard"
 msgstr "キーボードの上のキー"
 
-#: internal/term/web/strings.go:66
-#: internal/termui/agents.go:44
+#: internal/term/web/strings.go:67
+#: internal/termui/agents.go:47
 msgid "NEEDS YOU"
 msgstr "応答待ち"
 
-#: internal/term/web/strings.go:67
+#: internal/term/web/strings.go:68
 msgid "New pane"
 msgstr "新しいペイン"
 
-#: internal/term/web/strings.go:68
+#: internal/term/web/strings.go:69
 #: internal/termui/columns.go:179
 #: ui/term.ui:208
 msgid "New session"
 msgstr "新しいセッション"
 
-#: internal/term/web/strings.go:69
+#: internal/term/web/strings.go:70
 msgid "New snippet"
 msgstr "新しいスニペット"
 
-#: internal/term/web/strings.go:71
+#: internal/term/web/strings.go:72
 msgid "New workspace, in the folder"
 msgstr "フォルダー内に新しいワークスペースを作成"
 
-#: internal/term/web/strings.go:73
+#: internal/term/web/strings.go:74
 msgid "No agent is running."
 msgstr "実行中のエージェントはありません。"
 
-#: internal/term/web/strings.go:74
+#: internal/term/web/strings.go:75
 msgid "No pane is open. Choose one in Agents or Workspaces."
 msgstr "開いているペインはありません。エージェントかワークスペースから選んでください。"
 
-#: internal/term/web/strings.go:75
+#: internal/term/web/strings.go:76
 msgid "Not copied"
 msgstr "コピーされていません"
 
-#: internal/term/web/strings.go:76
+#: internal/term/web/strings.go:77
 msgid "Not encrypted, unless over Tailscale or a VPN."
 msgstr "Tailscale または VPN 経由でない限り、暗号化されません。"
 
-#: internal/term/web/strings.go:77
+#: internal/term/web/strings.go:78
 msgid "Nothing at %s"
 msgstr "%s に何もありません"
 
-#: internal/term/web/strings.go:78
+#: internal/term/web/strings.go:79
 msgid "Nothing here"
 msgstr "ここには何もありません"
 
-#: internal/term/web/strings.go:79
+#: internal/term/web/strings.go:80
 msgid "OFFLINE"
 msgstr "オフライン"
 
-#: internal/term/web/strings.go:80
+#: internal/term/web/strings.go:81
 msgid "OFFLINE · RECONNECTING"
 msgstr "オフライン · 再接続しています"
 
-#: internal/term/web/strings.go:82
+#: internal/term/web/strings.go:83
 msgid "Overview"
 msgstr "概要"
 
-#: internal/term/web/strings.go:83
+#: internal/term/web/strings.go:84
 msgid "PLAIN"
 msgstr "標準"
 
-#: internal/term/web/strings.go:84
+#: internal/term/web/strings.go:85
 msgid "PLAIN HTTP"
 msgstr "暗号化なしの HTTP"
 
-#: internal/term/web/strings.go:85
+#: internal/term/web/strings.go:86
 msgid "Panes are fitted to this screen at this size; pinching changes it too."
 msgstr "ペインはこのサイズでこの画面に合わせます。ピンチでも変えられます。"
 
-#: internal/term/web/strings.go:86
+#: internal/term/web/strings.go:87
 msgid "Pinch, or Settings in Overview, to change it."
 msgstr "ピンチか、概要の設定で変えられます。"
 
-#: internal/term/web/strings.go:87
-#: internal/termui/agents.go:38
+#: internal/term/web/strings.go:88
+#: internal/termui/agents.go:41
 msgid "RESTORED"
 msgstr "復元"
 
-#: internal/term/web/strings.go:88
+#: internal/term/web/strings.go:89
 msgid "Received"
 msgstr "受信"
 
-#: internal/term/web/strings.go:91
+#: internal/term/web/strings.go:92
 msgid "Round trip"
 msgstr "往復"
 
-#: internal/term/web/strings.go:92
+#: internal/term/web/strings.go:93
 msgid "SNIPPETS"
 msgstr "スニペット"
 
-#: internal/term/web/strings.go:95
+#: internal/term/web/strings.go:96
 msgid "Session %d"
 msgstr "セッション %d"
 
-#: internal/term/web/strings.go:97
+#: internal/term/web/strings.go:98
 #: internal/termui/menubar.go:30
 #: internal/termui/prefs.go:181
 msgid "Shell"
 msgstr "シェル"
 
-#: internal/term/web/strings.go:99
+#: internal/term/web/strings.go:100
 msgid "Sure, please do it."
 msgstr "はい、お願いします。"
 
-#: internal/term/web/strings.go:100
+#: internal/term/web/strings.go:101
 msgid "Symbols"
 msgstr "記号"
 
-#: internal/term/web/strings.go:102
+#: internal/term/web/strings.go:103
 #: internal/termui/guide.go:86
 #: internal/termui/prefs.go:130
 msgid "Terminal colours"
 msgstr "ターミナルの色"
 
-#: internal/term/web/strings.go:104
+#: internal/term/web/strings.go:105
 msgid "The pane's recent output as it came, and how long it took to arrive and draw."
 msgstr "ペインの最近の出力をそのまま。届いて描くまでの時間も。"
 
-#: internal/term/web/strings.go:105
+#: internal/term/web/strings.go:106
 msgid "The pane's screen and history as the computer has them, and how long they took to arrive and draw."
 msgstr "コンピューターにあるとおりのペインの画面と履歴。届いて描くまでの時間も。"
 
-#: internal/term/web/strings.go:106
+#: internal/term/web/strings.go:107
 msgid "The theme's"
 msgstr "テーマの色"
 
-#: internal/term/web/strings.go:107
+#: internal/term/web/strings.go:108
 msgid "The window theme's ground and text"
 msgstr "ウインドウのテーマの背景と文字"
 
-#: internal/term/web/strings.go:109
+#: internal/term/web/strings.go:110
 msgid "This connection may not be encrypted."
 msgstr "この接続は暗号化されていない可能性があります。"
 
-#: internal/term/web/strings.go:110
+#: internal/term/web/strings.go:111
 msgid "This device"
 msgstr "このデバイス"
 
-#: internal/term/web/strings.go:111
+#: internal/term/web/strings.go:112
 msgid "To the bottom"
 msgstr "いちばん下へ"
 
-#: internal/term/web/strings.go:112
+#: internal/term/web/strings.go:113
 msgid "UNDERLINE"
 msgstr "下線"
 
-#: internal/term/web/strings.go:113
+#: internal/term/web/strings.go:114
 msgid "Up a folder"
 msgstr "親フォルダーへ"
 
-#: internal/term/web/strings.go:114
+#: internal/term/web/strings.go:115
 msgid "Up to 100 MB each, kept on the computer until you log out. Their paths are typed in the pane."
 msgstr "各ファイルは最大 100 MB です。ログアウトするまでこのコンピューターに保存され、パスはペインに入力されます。"
 
-#: internal/term/web/strings.go:115
+#: internal/term/web/strings.go:116
 msgid "Upload files"
 msgstr "ファイルをアップロード"
 
-#: internal/term/web/strings.go:116
+#: internal/term/web/strings.go:117
 msgid "Uploading %s (%d of %d)…"
 msgstr "%s をアップロード中（%d / %d）…"
 
-#: internal/term/web/strings.go:117
+#: internal/term/web/strings.go:118
 msgid "Uploading %s…"
 msgstr "%s をアップロード中…"
 
-#: internal/term/web/strings.go:118
+#: internal/term/web/strings.go:119
 msgid "WEBGL"
 msgstr "WEBGL"
 
-#: internal/term/web/strings.go:119
-#: internal/termui/agents.go:42
+#: internal/term/web/strings.go:120
+#: internal/termui/agents.go:45
 msgid "WORKING"
 msgstr "作業中"
 
-#: internal/term/web/strings.go:120
+#: internal/term/web/strings.go:121
 msgid "Wait, let me think."
 msgstr "少し考えさせてください。"
 
-#: internal/term/web/strings.go:122
+#: internal/term/web/strings.go:123
 #: ui/settings.ui:1535
 msgid "Workspaces"
 msgstr "ワークスペース"
 
-#: internal/term/web/strings.go:124
+#: internal/term/web/strings.go:125
 msgid "gpg asks for your passphrase"
 msgstr "gpg がパスフレーズを求めています"
 
-#: internal/term/web/strings.go:126
+#: internal/term/web/strings.go:127
 #: internal/ui/settings_keyring.go:640
 #: internal/ui/settings_keyring.go:674
 msgid "since %s"
 msgstr "%s から"
 
-#: internal/term/web/strings.go:127
+#: internal/term/web/strings.go:128
 msgid "the theme's"
 msgstr "テーマの色"
 
-#: internal/term/web/strings.go:128
+#: internal/term/web/strings.go:129
 msgid "the theme's colours"
 msgstr "テーマの色"
 
@@ -14426,15 +14439,11 @@ msgstr "何も煮込んでいません。"
 msgid "Nobody is slacking off."
 msgstr "サボっている人はいません。"
 
-#: internal/termui/agents.go:36
-msgid "EXITED %d"
-msgstr "終了 %d"
-
-#: internal/termui/agents.go:191
+#: internal/termui/agents.go:197
 msgid "Agents that need you"
 msgstr "応答を待つエージェント"
 
-#: internal/termui/agents.go:309
+#: internal/termui/agents.go:315
 msgid "No agent runs in any workspace."
 msgstr "どのワークスペースでもエージェントは動いていません。"
 

@@ -1032,3 +1032,146 @@ func TestShellEnvironAskpass(t *testing.T) {
 		t.Errorf("named: %v", got)
 	}
 }
+
+// A shell command shows working while it runs; ending while the pane is
+// looked at returns to idle, while ending unseen marks it done (with its
+// exit code when non-zero) until seen and notifies after longCommand.
+func TestShellCommandState(t *testing.T) {
+	if err := vt.Load(); err != nil {
+		t.Skip(err)
+	}
+	bash, err := exec.LookPath("bash")
+	if err != nil {
+		t.Skip("no bash")
+	}
+	oldLong := longCommand
+	longCommand = 40 * time.Millisecond
+	t.Cleanup(func() { longCommand = oldLong })
+
+	home := t.TempDir()
+	os.WriteFile(filepath.Join(home, ".bashrc"), []byte("PS1='$ '\n"), 0o600)
+	t.Setenv("HOME", home)
+	t.Setenv("SHELL", bash)
+	shellDir := t.TempDir()
+	if err := shellint.Install(shellDir); err != nil {
+		t.Fatal(err)
+	}
+
+	h, path := startHost(t)
+	h.ExitWhenEmpty = false
+	h.ShellDir = shellDir
+	h.Agents, _ = agent.Load("")
+	h.Notify = true
+	desk := &fakeDesktop{raised: make(chan struct{}, 1)}
+	h.Desktop = desk
+	if err := h.Remember(filepath.Join(t.TempDir(), "term.json"), []string{"*token=*"}, true); err != nil {
+		t.Fatal(err)
+	}
+
+	w := newWatcher()
+	c := dial(t, path, w)
+	ws, err := c.Open(t.TempDir(), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.SetActive(true)
+	st, _ := c.State()
+	first := st.Model.Workspaces[0].Sessions[0]
+	id := first.Focus
+	c.Attach(id)
+
+	pane := func() PaneInfo {
+		st, _ := c.State()
+		for _, p := range st.Panes {
+			if p.ID == id {
+				return p
+			}
+		}
+		return PaneInfo{}
+	}
+	wait := func(what string, ok func(PaneInfo) bool) PaneInfo {
+		t.Helper()
+		deadline := time.Now().Add(6 * time.Second)
+		for {
+			p := pane()
+			if ok(p) {
+				return p
+			}
+			if time.Now().After(deadline) {
+				t.Fatalf("waiting for %s: %+v", what, p)
+			}
+			time.Sleep(20 * time.Millisecond)
+		}
+	}
+	waitNotes := func(want int) [][2]string {
+		t.Helper()
+		deadline := time.Now().Add(6 * time.Second)
+		for {
+			desk.mu.Lock()
+			notes := slices.Clone(desk.notes)
+			desk.mu.Unlock()
+			if len(notes) >= want {
+				return notes
+			}
+			if time.Now().After(deadline) {
+				t.Fatalf("waiting for %d notes: %v", want, notes)
+			}
+			time.Sleep(20 * time.Millisecond)
+		}
+	}
+	w.waitFor(t, "first prompt", func() bool { return strings.Contains(w.text(id), "$ ") })
+
+	// Looked at: a command finishes back to idle, without a notification.
+	c.Input(id, []byte("echo seen-ok\n"))
+	w.waitFor(t, "seen-ok", func() bool {
+		txt := w.text(id)
+		return strings.Count(txt, "seen-ok") >= 2 && strings.Count(txt, "$ ") >= 2
+	})
+	if p := pane(); p.State != "" || p.Command != "" {
+		t.Errorf("finished while looked at: %+v", p)
+	}
+	desk.mu.Lock()
+	if len(desk.notes) != 0 {
+		t.Errorf("unexpected notification while looked at: %v", desk.notes)
+	}
+	desk.mu.Unlock()
+
+	// Unseen: a running command reports working, then done + notification.
+	other, err := c.NewSession(ws, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.Input(id, []byte("read gate\n"))
+	p := wait("working command", func(p PaneInfo) bool { return p.State == "working" })
+	if p.Agent != "" || p.Command != "read gate" || p.Since == 0 {
+		t.Errorf("working command: %+v", p)
+	}
+	time.Sleep(60 * time.Millisecond)
+	c.Input(id, []byte("\n"))
+	p = wait("done command", func(p PaneInfo) bool { return p.State == "done" })
+	if p.Command != "read gate" || p.Code != 0 {
+		t.Errorf("done command: %+v", p)
+	}
+	if notes := waitNotes(1); notes[0][0] != "read gate is done" {
+		t.Errorf("notes = %v, want read gate is done", notes)
+	}
+
+	// Looking at the pane clears done back to idle.
+	if err := c.Show(ws, first.ID); err != nil {
+		t.Fatal(err)
+	}
+	wait("cleared after seen", func(p PaneInfo) bool { return p.State == "" && p.Command == "" && p.Since == 0 })
+
+	// Unseen failure with a secret argument: exit status kept, secret stripped.
+	if err := c.Show(ws, other); err != nil {
+		t.Fatal(err)
+	}
+	c.Input(id, []byte("sh -c 'sleep 0.06; exit 7' --token=secret\n"))
+	p = wait("failed command", func(p PaneInfo) bool { return p.State == "done" })
+	if p.Code != 7 || p.Command != "sh" {
+		t.Errorf("failed command: %+v", p)
+	}
+	if notes := waitNotes(2); notes[1][0] != "sh failed (exit 7)" {
+		t.Errorf("notes = %v, want sh failed (exit 7)", notes)
+	}
+}

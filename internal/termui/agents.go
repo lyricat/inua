@@ -33,6 +33,9 @@ type look struct {
 func lookOf(info host.PaneInfo) look {
 	switch {
 	case info.Exited:
+		if info.Code != 0 {
+			return look{i18n.Tf("EXITED %d", info.Code), "s-danger", true}
+		}
 		return look{label: i18n.Tf("EXITED %d", info.Code)}
 	case info.Restored:
 		return look{label: i18n.T("RESTORED")}
@@ -43,15 +46,18 @@ func lookOf(info host.PaneInfo) look {
 	case agent.Blocked:
 		return look{i18n.T("NEEDS YOU"), "s-warn", true}
 	case agent.Done:
+		if info.Agent == "" && info.Code != 0 {
+			return look{i18n.Tf("EXITED %d", info.Code), "s-danger", true}
+		}
 		return look{i18n.T("DONE"), "s-ok", true}
 	}
 	return look{label: i18n.T("IDLE")}
 }
 
 // paint gives a mark and a label a look: the mark the shared state of the
-// same name (on, warn, ok), the label the colour class.
+// same name (on, warn, ok, danger), the label the colour class.
 func paint(mark *gtk.Box, label *gtk.Label, l look) {
-	for _, c := range []string{"s-on", "s-warn", "s-ok"} {
+	for _, c := range []string{"s-on", "s-warn", "s-ok", "s-danger"} {
 		mark.RemoveCssClass(strings.TrimPrefix(c, "s-"))
 		if label != nil {
 			label.RemoveCssClass(c)

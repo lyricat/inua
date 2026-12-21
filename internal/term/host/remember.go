@@ -2,6 +2,7 @@ package host
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"errors"
 	"log"
@@ -441,16 +442,39 @@ func renumber(n *layout.Node, ids map[int]int) *layout.Node {
 	return &c
 }
 
-// prompts follows a pane's prompt marks: the command that ran last, and
-// a restored command put back once the shell takes input. p.mu is held.
-func (p *pane) prompts(marks []vt.Prompt) {
+// prompts follows a pane's prompt marks: the command running or run
+// last, and a restored command put back once the shell takes input. p.mu
+// is held.
+func (p *pane) prompts(marks []vt.Prompt) (bool, []note) {
+	p.host.mu.Lock()
+	forget := p.host.forget
+	p.host.mu.Unlock()
+	wasRunning, wasDone, wasExit := p.agent.cmd.running, p.agent.cmd.done, p.agent.cmd.exit
+	var notes []note
+	now := time.Now()
 	for _, m := range marks {
 		switch m.Kind {
 		case vt.CommandStart:
 			if m.Command != "" {
 				p.lastRun = m.Command
 			}
+			cmd := cmp.Or(m.Command, p.lastRun)
+			if p.host.Agents == nil || p.host.Agents.Detect(strings.Fields(cmd), "") == nil {
+				p.cmdStart(cmd, true, forget, now)
+			}
 			p.host.changed()
+		case vt.CommandEnd:
+			p.agent.fg = p.pty.Pid()
+			if _, n := p.host.cmdEnd(p, m.Exit, m.HasExit, now); n != nil {
+				notes = append(notes, *n)
+			}
+		case vt.PromptStart:
+			if p.agent.cmd.running {
+				p.agent.fg = p.pty.Pid()
+				if _, n := p.host.cmdEnd(p, 0, false, now); n != nil {
+					notes = append(notes, *n)
+				}
+			}
 		case vt.InputStart:
 			if p.pending == "" || p.term == nil {
 				continue
@@ -471,4 +495,7 @@ func (p *pane) prompts(marks []vt.Prompt) {
 			}
 		}
 	}
+	c := &p.agent.cmd
+	changed := c.running != wasRunning || c.done != wasDone || c.exit != wasExit
+	return changed, notes
 }

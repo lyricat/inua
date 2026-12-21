@@ -95,11 +95,11 @@ type timed struct {
 	pane  int
 }
 
-// updateTimes counts the agents' times in state on.
+// updateTimes counts the panes' times in state on.
 func (c *columns) updateTimes(a *App) {
 	now := time.Now()
 	for _, t := range c.times {
-		if info := a.info[t.pane]; info.Agent != "" {
+		if info := a.info[t.pane]; info.Agent != "" || info.Since != 0 {
 			t.label.SetText(since(info.Since, now))
 		}
 	}
@@ -472,7 +472,7 @@ func (c *columns) setPaneRow(a *App, r *paneRowWidgets, id int, current bool) {
 	} else {
 		r.state.SetEllipsize(0)
 	}
-	if info.Agent != "" {
+	if info.Agent != "" || info.Since != 0 {
 		r.right.SetText(since(info.Since, time.Now()))
 	} else {
 		r.right.SetText(shortDir(info.Dir))

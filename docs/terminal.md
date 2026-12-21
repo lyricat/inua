@@ -112,7 +112,9 @@ from it, or at `$INUA_VT_LIB`.
   head still selects it, and double-clicking still renames it.
   A pane's row shows its agent's mark and title, its state and
   how long it has been in it; an agent waiting for you shows what it
-  asks. A shell shows the command running in it. An agent's mark takes
+  asks. A shell shows the command running in it, working with its elapsed
+  time while it runs, and done (or its exit code when it failed) if it
+  finished while you were not looking. An agent's mark takes
   its own colour (Claude Code's orange, Gemini's blue…) while it runs.
   Drag a session's header to reorder the whole section, including its
   pane rows, within this workspace. It lifts under the pointer while the
@@ -192,7 +194,8 @@ inua-term report --state blocked --summary "Allow rm -rf build?"
 inua-term report --state done
 ```
 
-When an agent waits for you or finishes in a pane you are not looking at,
+When an agent waits for you or finishes, or a command that ran for ten
+seconds or more finishes, in a pane you are not looking at,
 a notification says so; its *Show* brings the window to that pane.
 Ctrl+Shift+J goes to the next agent that needs you, in any workspace;
 Ctrl+` loops through every agent that needs you, is done or is

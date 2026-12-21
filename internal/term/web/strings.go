@@ -45,6 +45,7 @@ var pageText = []string{
 	i18n.M("Drawing"),
 	i18n.M("Drawn by the browser's page: slower, used when WebGL is missing."),
 	i18n.M("Drawn by the graphics chip: the fast way."),
+	i18n.M("EXITED %d"),
 	i18n.M("Encryption"),
 	i18n.M("Esc, Tab, Ctrl, the arrows and the rest a touch keyboard lacks."),
 	i18n.M("Everything from this pane since it opened here."),

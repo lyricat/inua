@@ -3901,6 +3901,7 @@ window.term .term-state {
 window.term .term-state.s-on { color: @accent; }
 window.term .term-state.s-warn { color: @warn; }
 window.term .term-state.s-ok { color: @ok; }
+window.term .term-state.s-danger { color: @danger; }
 window.term .term-pane-dir, window.term .term-head-dir {
   font-family: "Geist Mono", "IBM Plex Mono", monospace;
   font-size: 11px;

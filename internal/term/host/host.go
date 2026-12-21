@@ -467,6 +467,15 @@ func (h *Host) list() []PaneInfo {
 			if p.agent.title != "" {
 				i.Title = p.agent.title
 			}
+		} else if c := &p.agent.cmd; c.running {
+			i := &infos[len(infos)-1]
+			if i.Command == "" {
+				i.Command = c.text
+			}
+			i.State, i.Since = string(agent.Working), c.since.UnixMilli()
+		} else if c.done {
+			i := &infos[len(infos)-1]
+			i.Command, i.State, i.Since, i.Code = c.text, string(agent.Done), c.since.UnixMilli(), c.exit
 		}
 		p.mu.Unlock()
 	}
@@ -581,9 +590,19 @@ func (h *Host) read(p *pane) {
 	}
 	close(p.answers)
 	code, _ := p.pty.Wait()
+	var exitNote *note
 	p.mu.Lock()
 	p.exited, p.code = true, code
+	if c := &p.agent.cmd; c.running && p.agent.m == nil && !p.agent.t.Reported {
+		if time.Since(c.since) >= longCommand && !h.looking(p.id) {
+			exitNote = cmdNote(p.id, c.text, p.folder(), code)
+		}
+		*c = paneCmd{}
+	}
 	p.mu.Unlock()
+	if exitNote != nil {
+		h.notify(*exitNote)
+	}
 	h.tell(Message{Type: MsgEvent, Pane: p.id, Code: &code})
 	h.closeExited(p, code)
 }
@@ -632,8 +651,10 @@ func (p *pane) output(b []byte, limit int) {
 	// The checkout is read again in a new folder, and at each prompt:
 	// a command run may have changed the branch.
 	look := false
+	var publish bool
+	var cmdNotes []note
 	if marks := p.term.Prompts(); marks != nil {
-		p.prompts(marks)
+		publish, cmdNotes = p.prompts(marks)
 		look = slices.ContainsFunc(marks, func(m vt.Prompt) bool { return m.Kind == vt.PromptStart })
 	}
 	if ns := p.term.Notifications(); ns != nil {
@@ -661,6 +682,16 @@ func (p *pane) output(b []byte, limit int) {
 	}
 	if look {
 		p.lookGit()
+	}
+	if publish || len(cmdNotes) > 0 {
+		go func() {
+			if publish {
+				p.host.publish()
+			}
+			for _, n := range cmdNotes {
+				p.host.notify(n)
+			}
+		}()
 	}
 }
 

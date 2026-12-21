@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/lyricat/inua/internal/i18n"
 	"github.com/lyricat/inua/internal/term/layout"
@@ -193,7 +194,11 @@ func (h *Host) handleSessions(c *client, m Message) bool {
 	case MsgShow:
 		h.mu.Lock()
 		err = h.m.Show(m.Workspace, m.Session)
+		shown := h.m.Shown.Session
 		h.mu.Unlock()
+		if err == nil {
+			defer h.seenFocus(shown)
+		}
 	case MsgRename:
 		err = h.rename(m.Workspace, m.Session, m.Name)
 	case MsgCloseSession:
@@ -304,6 +309,14 @@ func (h *Host) run(argv []string, dir string) (int, error) {
 	pane, err := h.start(argv, dir, ShellEnviron(h.shell()), 80, 24, 0, 0)
 	if err != nil {
 		return 0, err
+	}
+	if p := h.pane(pane); p != nil {
+		h.mu.Lock()
+		forget := h.forget
+		h.mu.Unlock()
+		p.mu.Lock()
+		p.cmdStart(strings.Join(argv, " "), false, forget, time.Now())
+		p.mu.Unlock()
 	}
 	h.mu.Lock()
 	defer h.mu.Unlock()

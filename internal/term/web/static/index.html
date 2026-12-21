@@ -119,6 +119,7 @@
   .mark.s-on { border-color:var(--accent); background:var(--accent); }
   .mark.s-warn { border-color:var(--warn); background:var(--warn); }
   .mark.s-ok { border-color:var(--ok); background:var(--ok); }
+  .mark.s-danger { border-color:var(--danger); background:var(--danger); }
   .badge { padding:1px 5px; border-radius:2px; background:color-mix(in srgb, var(--warn) 12%, transparent); color:var(--warn); font:11px var(--mono); flex:none; }
 
   /* A pane's row, as the window's: the kind box, the title, the state. */
@@ -134,7 +135,7 @@
   .row.current .title, .ws .title { color:var(--t0); }
   .meta { display:flex; gap:8px; align-items:baseline; margin-top:3px; }
   .state { font:10.5px var(--mono); letter-spacing:.06em; color:var(--t2); flex:none; }
-  .state.s-on { color:var(--accent); } .state.s-warn { color:var(--warn); } .state.s-ok { color:var(--ok); }
+  .state.s-on { color:var(--accent); } .state.s-warn { color:var(--warn); } .state.s-ok { color:var(--ok); } .state.s-danger { color:var(--danger); }
   .dir { font:11px var(--mono); color:var(--t2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
   .ask { font:11px var(--sans); color:var(--warn); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
   .when { font:11px var(--mono); color:var(--t2); flex:none; }
@@ -629,16 +630,18 @@ function home(dir) {
   dir = dir || "";
   return INUA.home && (dir === INUA.home || dir.startsWith(INUA.home + "/")) ? "~" + dir.slice(INUA.home.length) : dir;
 }
-function paneTitle(p) { return p.title || p.command || home(p.dir) || T("Shell"); }
+function paneTitle(p) { return (!p.agent && p.command) || p.title || p.command || home(p.dir) || T("Shell"); }
 function ago(ms) {
   if (!ms) return "";
   const s = Math.max(0, (Date.now() - ms) / 1000);
   return s < 60 ? T("now") : s < 3600 ? Tf("%dm", Math.floor(s / 60)) : s < 86400 ? Tf("%dh", Math.floor(s / 3600)) : Tf("%dd", Math.floor(s / 86400));
 }
-// The window's words and marks for an agent's state (internal/termui).
+// The window's words and marks for an agent's or command's state (internal/termui).
 const looks = { working: [T("WORKING"), "s-on"], blocked: [T("NEEDS YOU"), "s-warn"], done: [T("DONE"), "s-ok"], idle: [T("IDLE"), ""] };
 function lookOf(p) {
+  if (p.exited) return [Tf("EXITED %d", p.code || 0), p.code ? "s-danger" : ""];
   if (p.restored) return [T("RESTORED"), ""];
+  if (p.state === "done" && !p.agent && p.code) return [Tf("EXITED %d", p.code), "s-danger"];
   return looks[p.state] || (p.agent ? looks.idle : ["", ""]);
 }
 function sum(panes) {
@@ -682,7 +685,7 @@ function paneRow(p, where) {
   }
   if (meta.childNodes.length) t.append(meta);
   row.append(t);
-  if (p.agent && p.since) row.append(el("span", "when", ago(p.since)));
+  if (p.since) row.append(el("span", "when", ago(p.since)));
   row.onclick = () => open(p.id);
   return row;
 }
