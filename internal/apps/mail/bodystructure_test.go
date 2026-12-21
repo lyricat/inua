@@ -10,6 +10,37 @@ import (
 	"github.com/emersion/go-imap/v2/imapclient"
 )
 
+func fetchBodyStructure(t *testing.T, structure string) []*imapclient.FetchMessageBuffer {
+	t.Helper()
+	client, server := net.Pipe()
+	t.Cleanup(func() { client.Close() })
+	go func() {
+		defer server.Close()
+		r := bufio.NewReader(server)
+		server.Write([]byte("* OK [CAPABILITY IMAP4rev1] ready\r\n"))
+		line, err := r.ReadString('\n')
+		if err != nil {
+			return
+		}
+		tag, _, _ := strings.Cut(line, " ")
+		server.Write([]byte("* 1 FETCH (UID 7 BODYSTRUCTURE " + structure + ")\r\n" + tag + " OK done\r\n"))
+		for {
+			if _, err := r.ReadString('\n'); err != nil {
+				return
+			}
+		}
+	}()
+	c := imapclient.New(client, nil)
+	if err := c.WaitGreeting(); err != nil {
+		t.Fatal(err)
+	}
+	msgs, err := c.Fetch(imap.UIDSetNum(7), &imap.FetchOptions{UID: true, BodyStructure: &imap.FetchItemBodyStructure{Extended: true}}).Collect()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return msgs
+}
+
 // A bounce as Gmail describes it: a delivery report whose returned message
 // is a message/global in base64 with no envelope, structure or lines after
 // its size, only the extension's NILs. It reads, rather than failing the
@@ -22,25 +53,7 @@ func TestBodyStructureOpaqueMessagePart(t *testing.T) {
 		`("MESSAGE" "DELIVERY-STATUS" NIL NIL NIL "7BIT" 553 NIL NIL NIL)` +
 		`("MESSAGE" "GLOBAL" NIL NIL NIL "BASE64" 8936 NIL NIL NIL)` +
 		` "REPORT" ("BOUNDARY" "b1" "REPORT-TYPE" "delivery-status") NIL NIL)`
-	client, server := net.Pipe()
-	defer client.Close()
-	go func() {
-		defer server.Close()
-		r := bufio.NewReader(server)
-		server.Write([]byte("* OK ready\r\n"))
-		line, err := r.ReadString('\n')
-		if err != nil {
-			return
-		}
-		tag, _, _ := strings.Cut(line, " ")
-		server.Write([]byte("* 1 FETCH (UID 7 BODYSTRUCTURE " + structure + ")\r\n" + tag + " OK done\r\n"))
-		r.ReadString('\n') // the logout, unanswered
-	}()
-	c := imapclient.New(client, nil)
-	msgs, err := c.Fetch(imap.UIDSetNum(7), &imap.FetchOptions{UID: true, BodyStructure: &imap.FetchItemBodyStructure{Extended: true}}).Collect()
-	if err != nil {
-		t.Fatal(err)
-	}
+	msgs := fetchBodyStructure(t, structure)
 	if len(msgs) != 1 || msgs[0].BodyStructure == nil {
 		t.Fatalf("messages %+v", msgs)
 	}
@@ -68,25 +81,7 @@ func TestBodyStructureMessagePart(t *testing.T) {
 		`("MESSAGE" "RFC822" NIL NIL NIL "7BIT" 300 ("Mon, 13 Oct 2026 10:00:00 +0000" "Fwd" (("Ana" NIL "ana" "x.org")) NIL NIL NIL NIL NIL NIL "<a@x>")` +
 		` ("TEXT" "PLAIN" NIL NIL NIL "7BIT" 20 2) 9 NIL ("ATTACHMENT" ("FILENAME" "fwd.eml")) NIL NIL)` +
 		` "MIXED" ("BOUNDARY" "b1") NIL NIL NIL)`
-	client, server := net.Pipe()
-	defer client.Close()
-	go func() {
-		defer server.Close()
-		r := bufio.NewReader(server)
-		server.Write([]byte("* OK ready\r\n"))
-		line, err := r.ReadString('\n')
-		if err != nil {
-			return
-		}
-		tag, _, _ := strings.Cut(line, " ")
-		server.Write([]byte("* 1 FETCH (UID 7 BODYSTRUCTURE " + structure + ")\r\n" + tag + " OK done\r\n"))
-		r.ReadString('\n')
-	}()
-	c := imapclient.New(client, nil)
-	msgs, err := c.Fetch(imap.UIDSetNum(7), &imap.FetchOptions{UID: true, BodyStructure: &imap.FetchItemBodyStructure{Extended: true}}).Collect()
-	if err != nil {
-		t.Fatal(err)
-	}
+	msgs := fetchBodyStructure(t, structure)
 	mp := msgs[0].BodyStructure.(*imap.BodyStructureMultiPart)
 	fwd := mp.Children[1].(*imap.BodyStructureSinglePart)
 	if fwd.MessageRFC822 == nil || fwd.MessageRFC822.Envelope == nil || fwd.MessageRFC822.Envelope.Subject != "Fwd" || fwd.MessageRFC822.NumLines != 9 {
