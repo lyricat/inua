@@ -92,6 +92,30 @@ func (h *Host) allPanes() []*pane {
 	return out
 }
 
+// atShell says the pane's own process (its shell) is in the foreground.
+// p.mu is held.
+func (p *pane) atShell() bool {
+	if p.pty == nil || p.exited {
+		return false
+	}
+	fg, err := p.pty.Foreground()
+	return err == nil && fg == p.pty.Pid()
+}
+
+// endAgent clears a pane's agent once its process has ended. p.mu is held.
+func (p *pane) endAgent() bool {
+	a := &p.agent
+	if a.m == nil && !a.t.Reported {
+		return false
+	}
+	if a.timer != nil {
+		a.timer.Stop()
+		a.timer = nil
+	}
+	a.m, a.t, a.title, a.cmd = nil, agent.Tracker{}, "", paneCmd{}
+	return true
+}
+
 // checkProcess looks at a pane's foreground process: a new one may be an
 // agent or a shell command, or end one. It reports whether what the
 // columns show changed, and any notification to post.
@@ -145,7 +169,7 @@ func (h *Host) checkProcess(p *pane) (bool, *note) {
 		return true, nil // one that reports itself, run by something not known
 	case m == nil:
 		// The agent ended: the pane is a shell (or a plain command) again.
-		a.m, a.t, a.title, a.cmd = nil, agent.Tracker{}, "", paneCmd{}
+		p.endAgent()
 		if fg != p.pty.Pid() {
 			p.cmdStart(a.command, false, forget, now)
 		}
@@ -270,8 +294,13 @@ func (h *Host) readScreenLater(p *pane) {
 	if a.m == nil || a.timer != nil || (a.t.Reported && len(a.m.States) == 0) {
 		return
 	}
-	a.timer = time.AfterFunc(screenDelay, func() {
+	var timer *time.Timer
+	timer = time.AfterFunc(screenDelay, func() {
 		p.mu.Lock()
+		if p.agent.timer != timer {
+			p.mu.Unlock()
+			return
+		}
 		p.agent.timer = nil
 		changed, note := h.readScreen(p)
 		p.mu.Unlock()
@@ -282,6 +311,7 @@ func (h *Host) readScreenLater(p *pane) {
 			h.notify(*note)
 		}
 	})
+	a.timer = timer
 }
 
 // readScreen sets a pane's agent's state from its screen and title.
@@ -290,6 +320,11 @@ func (h *Host) readScreen(p *pane) (bool, *note) {
 	a := &p.agent
 	if a.m == nil || p.term == nil || p.exited {
 		return false, nil
+	}
+	if a.fg != 0 && a.fg != p.pty.Pid() && p.atShell() {
+		a.fg = p.pty.Pid()
+		a.command = ""
+		return p.endAgent(), nil
 	}
 	state, ask := a.m.State(p.term.Tail(p.rows))
 	if a.t.Reported && state == "" {

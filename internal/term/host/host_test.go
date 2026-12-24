@@ -1175,3 +1175,128 @@ func TestShellCommandState(t *testing.T) {
 		t.Errorf("notes = %v, want sh failed (exit 7)", notes)
 	}
 }
+
+// With OSC 133 shell integration active, exiting an agent clears its
+// icon and state instead of leaving it stuck as an idle agent after
+// CommandEnd updates the pane's foreground process, while spurious OSC
+// 133 marks printed by the agent itself do not clear it early.
+func TestAgentExitWithShellIntegration(t *testing.T) {
+	if err := vt.Load(); err != nil {
+		t.Skip(err)
+	}
+	bash, err := exec.LookPath("bash")
+	if err != nil {
+		t.Skip("no bash")
+	}
+
+	bin := t.TempDir()
+	os.WriteFile(filepath.Join(bin, "agy"), []byte(`#!/bin/sh
+printf '\033[2J\033[H'
+printf 'esc to cancel\n'
+read step
+printf '\033]133;D;0\007\033]133;A\007spurious\n'
+printf 'esc to cancel\n'
+read finish
+printf '\033[2J\033[Hbye\n'
+`), 0o755)
+	os.WriteFile(filepath.Join(bin, "claude"), []byte(`#!/bin/sh
+printf '\033[2J\033[H'
+printf 'Ready\n'
+read finish
+`), 0o755)
+	home := t.TempDir()
+	os.WriteFile(filepath.Join(home, ".bashrc"), []byte("PS1='$ '\n"), 0o600)
+	t.Setenv("PATH", bin+":"+os.Getenv("PATH"))
+	t.Setenv("HOME", home)
+	t.Setenv("SHELL", bash)
+	shellDir := t.TempDir()
+	if err := shellint.Install(shellDir); err != nil {
+		t.Fatal(err)
+	}
+
+	h, path := startHost(t)
+	h.ExitWhenEmpty = false
+	h.ShellDir = shellDir
+	h.Agents, _ = agent.Load("")
+	h.Notify = true
+	desk := &fakeDesktop{raised: make(chan struct{}, 1)}
+	h.Desktop = desk
+
+	w := newWatcher()
+	c := dial(t, path, w)
+	ws, err := c.Open(t.TempDir(), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	st, _ := c.State()
+	id := st.Model.Workspaces[0].Sessions[0].Focus
+	c.Attach(id)
+	if _, err := c.NewSession(ws, ""); err != nil {
+		t.Fatal(err)
+	}
+
+	pane := func() PaneInfo {
+		st, _ := c.State()
+		for _, p := range st.Panes {
+			if p.ID == id {
+				return p
+			}
+		}
+		return PaneInfo{}
+	}
+	wait := func(what string, ok func(PaneInfo) bool) PaneInfo {
+		t.Helper()
+		deadline := time.Now().Add(6 * time.Second)
+		for {
+			p := pane()
+			if ok(p) {
+				return p
+			}
+			if time.Now().After(deadline) {
+				t.Fatalf("waiting for %s: %+v", what, p)
+			}
+			time.Sleep(20 * time.Millisecond)
+		}
+	}
+
+	w.waitFor(t, "first prompt", func() bool { return strings.Contains(w.text(id), "$ ") })
+
+	c.Input(id, []byte("agy\n"))
+	p := wait("agy working", func(p PaneInfo) bool { return p.Agent == "agy" && p.State == "working" })
+	if p.Icon != "agent-agy" {
+		t.Errorf("agy icon = %q, want agent-agy", p.Icon)
+	}
+
+	// Spurious OSC 133 marks inside the running agent must not clear it.
+	c.Input(id, []byte("\n"))
+	w.waitFor(t, "spurious mark printed", func() bool { return strings.Contains(w.text(id), "spurious") })
+	if p := pane(); p.Agent != "agy" || p.Icon != "agent-agy" {
+		t.Fatalf("cleared while still running: %+v", p)
+	}
+
+	// Exiting agy back to bash clears agent, icon, state and command,
+	// without a false "is done" notification.
+	c.Input(id, []byte("\n"))
+	p = wait("shell after agy exit", func(p PaneInfo) bool { return p.Agent == "" })
+	if p.Icon != "" || p.State != "" || p.Command != "" {
+		t.Errorf("after agy exit: %+v", p)
+	}
+	time.Sleep(400 * time.Millisecond)
+	if p := pane(); p.Agent != "" || p.Icon != "" || p.State != "" {
+		t.Errorf("reappeared after agy exit: %+v", p)
+	}
+	desk.mu.Lock()
+	if len(desk.notes) != 0 {
+		t.Errorf("unexpected notifications on agent exit: %v", desk.notes)
+	}
+	desk.mu.Unlock()
+
+	// Exiting an idle claude session likewise returns cleanly to the shell.
+	c.Input(id, []byte("claude\n"))
+	wait("claude idle", func(p PaneInfo) bool { return p.Agent == "claude" && p.State == "idle" })
+	c.Input(id, []byte("\n"))
+	p = wait("shell after claude exit", func(p PaneInfo) bool { return p.Agent == "" })
+	if p.Icon != "" || p.State != "" || p.Command != "" {
+		t.Errorf("after claude exit: %+v", p)
+	}
+}

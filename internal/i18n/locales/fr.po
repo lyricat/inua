@@ -10391,7 +10391,7 @@ msgid "Peak"
 msgstr "Pic"
 
 #: internal/lightui/sysmon.go:794
-#: internal/term/host/agents.go:242
+#: internal/term/host/agents.go:266
 msgid "Command"
 msgstr "Commande"
 
@@ -13892,16 +13892,16 @@ msgstr "Non connecté (raison %d de NetworkManager)."
 msgid "Not connected: %s"
 msgstr "Non connecté : %s"
 
-#: internal/term/host/agents.go:244
-#: internal/term/host/agents.go:324
+#: internal/term/host/agents.go:268
+#: internal/term/host/agents.go:359
 msgid "%s is done"
 msgstr "%s a terminé"
 
-#: internal/term/host/agents.go:246
+#: internal/term/host/agents.go:270
 msgid "%s failed (exit %d)"
 msgstr "%s a échoué (code %d)"
 
-#: internal/term/host/agents.go:322
+#: internal/term/host/agents.go:357
 msgid "%s needs you"
 msgstr "%s a besoin de vous"
 

@@ -450,6 +450,7 @@ func (p *pane) prompts(marks []vt.Prompt) (bool, []note) {
 	forget := p.host.forget
 	p.host.mu.Unlock()
 	wasRunning, wasDone, wasExit := p.agent.cmd.running, p.agent.cmd.done, p.agent.cmd.exit
+	agentChanged := false
 	var notes []note
 	now := time.Now()
 	for _, m := range marks {
@@ -461,19 +462,46 @@ func (p *pane) prompts(marks []vt.Prompt) (bool, []note) {
 			cmd := cmp.Or(m.Command, p.lastRun)
 			if p.host.Agents == nil || p.host.Agents.Detect(strings.Fields(cmd), "") == nil {
 				p.cmdStart(cmd, true, forget, now)
+			} else if p.agent.cmd.done {
+				p.agent.cmd = paneCmd{}
 			}
 			p.host.changed()
 		case vt.CommandEnd:
-			p.agent.fg = p.pty.Pid()
+			if p.atShell() {
+				p.agent.fg = p.pty.Pid()
+				if p.endAgent() {
+					p.agent.command = ""
+					agentChanged = true
+					break
+				}
+			}
 			if _, n := p.host.cmdEnd(p, m.Exit, m.HasExit, now); n != nil {
 				notes = append(notes, *n)
 			}
+			if p.atShell() && p.agent.command != "" {
+				p.agent.command = ""
+				agentChanged = true
+			}
 		case vt.PromptStart:
-			if p.agent.cmd.running {
+			if p.atShell() {
 				p.agent.fg = p.pty.Pid()
+				if p.endAgent() {
+					p.agent.command = ""
+					agentChanged = true
+					break
+				}
+			}
+			if p.agent.cmd.running {
+				if p.atShell() {
+					p.agent.fg = p.pty.Pid()
+				}
 				if _, n := p.host.cmdEnd(p, 0, false, now); n != nil {
 					notes = append(notes, *n)
 				}
+			}
+			if p.atShell() && p.agent.command != "" {
+				p.agent.command = ""
+				agentChanged = true
 			}
 		case vt.InputStart:
 			if p.pending == "" || p.term == nil {
@@ -496,6 +524,6 @@ func (p *pane) prompts(marks []vt.Prompt) (bool, []note) {
 		}
 	}
 	c := &p.agent.cmd
-	changed := c.running != wasRunning || c.done != wasDone || c.exit != wasExit
+	changed := agentChanged || c.running != wasRunning || c.done != wasDone || c.exit != wasExit
 	return changed, notes
 }

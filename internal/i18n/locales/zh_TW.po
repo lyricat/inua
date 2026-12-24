@@ -10340,7 +10340,7 @@ msgid "Peak"
 msgstr "Peak"
 
 #: internal/lightui/sysmon.go:794
-#: internal/term/host/agents.go:242
+#: internal/term/host/agents.go:266
 msgid "Command"
 msgstr "Command"
 
@@ -13816,16 +13816,16 @@ msgstr "未連線(NetworkManager 原因 %d)。"
 msgid "Not connected: %s"
 msgstr "未連線:%s"
 
-#: internal/term/host/agents.go:244
-#: internal/term/host/agents.go:324
+#: internal/term/host/agents.go:268
+#: internal/term/host/agents.go:359
 msgid "%s is done"
 msgstr "%s 已完成"
 
-#: internal/term/host/agents.go:246
+#: internal/term/host/agents.go:270
 msgid "%s failed (exit %d)"
 msgstr "%s 失敗（結束 %d）"
 
-#: internal/term/host/agents.go:322
+#: internal/term/host/agents.go:357
 msgid "%s needs you"
 msgstr "%s 需要你"
 

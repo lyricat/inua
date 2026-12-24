@@ -10340,7 +10340,7 @@ msgid "Peak"
 msgstr "ピーク"
 
 #: internal/lightui/sysmon.go:794
-#: internal/term/host/agents.go:242
+#: internal/term/host/agents.go:266
 msgid "Command"
 msgstr "コマンド"
 
@@ -13816,16 +13816,16 @@ msgstr "接続されませんでした (NetworkManager の理由 %d)。"
 msgid "Not connected: %s"
 msgstr "接続できませんでした: %s"
 
-#: internal/term/host/agents.go:244
-#: internal/term/host/agents.go:324
+#: internal/term/host/agents.go:268
+#: internal/term/host/agents.go:359
 msgid "%s is done"
 msgstr "%s が完了しました"
 
-#: internal/term/host/agents.go:246
+#: internal/term/host/agents.go:270
 msgid "%s failed (exit %d)"
 msgstr "%s が失敗しました（終了 %d）"
 
-#: internal/term/host/agents.go:322
+#: internal/term/host/agents.go:357
 msgid "%s needs you"
 msgstr "%s が応答を待っています"
 

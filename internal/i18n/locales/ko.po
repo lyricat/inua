@@ -10340,7 +10340,7 @@ msgid "Peak"
 msgstr "피크"
 
 #: internal/lightui/sysmon.go:794
-#: internal/term/host/agents.go:242
+#: internal/term/host/agents.go:266
 msgid "Command"
 msgstr "명령"
 
@@ -13816,16 +13816,16 @@ msgstr "연결되지 않음 (NetworkManager 사유 %d)."
 msgid "Not connected: %s"
 msgstr "연결되지 않음: %s"
 
-#: internal/term/host/agents.go:244
-#: internal/term/host/agents.go:324
+#: internal/term/host/agents.go:268
+#: internal/term/host/agents.go:359
 msgid "%s is done"
 msgstr "%s 작업 완료"
 
-#: internal/term/host/agents.go:246
+#: internal/term/host/agents.go:270
 msgid "%s failed (exit %d)"
 msgstr "%s 실패 (종료 %d)"
 
-#: internal/term/host/agents.go:322
+#: internal/term/host/agents.go:357
 msgid "%s needs you"
 msgstr "%s이(가) 응답을 기다립니다"
 
