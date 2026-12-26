@@ -22,7 +22,7 @@ import (
 
 // agentGroups are the groups, in order, with the states each holds.
 var agentGroups = [3][]agent.State{
-	{agent.Blocked, agent.Done},
+	{agent.Blocked, agent.Error, agent.Done},
 	{agent.Working},
 	{agent.Idle},
 }
@@ -220,7 +220,7 @@ func (l *agentList) update(a *App, query string) {
 		lg.empty.SetVisible(len(g) == 0)
 		head := headLook(a, i, g)
 		paint(lg.mark, nil, head)
-		for _, c := range []string{"s-warn", "s-on", "s-ok"} {
+		for _, c := range []string{"s-warn", "s-danger", "s-on", "s-ok"} {
 			classIf(&lg.count.Widget, c, i == 0 && head.class == c)
 		}
 		for _, x := range g {
@@ -241,17 +241,26 @@ func headLook(a *App, i int, g []agentAt) look {
 	case i == 1:
 		return look{class: "s-on", filled: true}
 	}
-	waiting := 0
+	var waiting, failed, done int
 	for _, x := range g {
-		if agent.State(a.info[x.pane].State) == agent.Blocked {
+		switch agent.State(a.info[x.pane].State) {
+		case agent.Blocked:
 			waiting++
+		case agent.Error:
+			failed++
+		default:
+			done++
 		}
 	}
-	switch waiting {
-	case len(g):
+	switch {
+	case waiting == len(g):
 		return look{class: "s-warn", filled: true}
-	case 0:
+	case failed == len(g):
+		return look{class: "s-danger", filled: true}
+	case done == len(g):
 		return look{class: "s-on", filled: true}
+	case failed > 0 && waiting == 0:
+		return look{class: "s-danger", filled: true}
 	}
 	return look{class: "s-ok", filled: true}
 }

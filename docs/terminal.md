@@ -148,7 +148,8 @@ column 1 as well; Ctrl+Shift+S and Ctrl+Shift+B show them anyway.
 inua-term knows Claude Code, Codex, Gemini CLI, Antigravity CLI, Grok,
 opencode, pi, Mister Morph, Aider, Amp, Cursor Agent, Copilot CLI, Goose
 and Qwen Code by their process, and what they are doing (working, waiting
-for you, done, idle) from what they report, from what they show at the
+for you, done, error, idle) from what they report — including the
+Program Status Protocol (OSC 7501) — from what they show at the
 bottom of their screen, and from the notifications they send through the
 terminal. A manifest of each says how; yours in
 `~/.config/inua/term/agents/*.toml` add agents or replace the built-in
@@ -178,7 +179,9 @@ A wrapper can name its agent with `INUA_TERM_AGENT=<type>`.
 
 **Nothing added to the agents.** inua-term writes no hooks, skills or
 settings of the agents': it knows them by their process and their
-screen alone. An earlier inua-term added hooks to Claude Code's
+screen, or by what they emit through OSC 7501 (`ESC ] 7501 ; state=… ST`,
+answering `ESC ] 7501 ; ? ST`). Any tool speaking OSC 7501 gets the same
+status tracking, notifications and shortcuts. An earlier inua-term added hooks to Claude Code's
 `~/.claude/settings.json` and Codex's `~/.codex/config.toml`;
 `inua-term integration remove all` takes them out (the file before is
 kept as `.bak`). A program of your own may still report through
@@ -212,7 +215,11 @@ their layouts, and each pane's folder, title and **last command**: what
 was typed at the prompt and not run, else the command running, else the
 one run last. The next host starts a shell in each pane's folder, in the
 same layout, and puts the command back at the prompt **not run**; the
-pane says RESTORED until you type. An agent with a resume command comes
+pane says RESTORED until you type. A program that registered a resume
+command through the Program Resume Protocol (OSC 7577, authenticated with
+the pane's `OSC7577_TOKEN`) comes back in its reported folder with that
+exact command at the prompt (unless cleared with `clear=1` on exit);
+otherwise an agent with a resume command comes
 back as it (`claude --continue`). A pane whose folder is gone starts in
 its workspace's; a session with neither there yet (a network share or a
 disk mounted later) waits for it, still kept, and comes back within a

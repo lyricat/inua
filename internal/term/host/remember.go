@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/lyricat/inua/internal/term/layout"
@@ -37,6 +38,16 @@ type SavedPane struct {
 	Dir     string `json:"dir"`
 	Title   string `json:"title,omitempty"`
 	Command string `json:"command,omitempty"`
+	// Resume is set when Command came from OSC 7577 (Program Resume
+	// Protocol) and should not be replaced by a manifest's generic resume.
+	Resume bool `json:"resume,omitempty"`
+}
+
+// oscResume is an authenticated OSC 7577 registration on a pane.
+type oscResume struct {
+	pid  int
+	argv []string
+	cwd  string
 }
 
 // DefaultForget are the commands not remembered, as globs matched
@@ -167,9 +178,22 @@ func (h *Host) savedPane(p *pane) SavedPane {
 	if !commands || p.exited {
 		return sp
 	}
+	if r := p.resume7577; r != nil {
+		if r.cwd != "" {
+			sp.Dir = r.cwd
+		}
+		if cmd := quoteArgv(r.argv); !forgotten(cmd, forget) {
+			sp.Command, sp.Resume = cmd, true
+		}
+		return sp
+	}
 	cmd := ""
+	exact := false
 	if p.term != nil {
 		cmd = p.term.Input()
+		if cmd != "" && p.restored && p.exactResume {
+			exact = true
+		}
 	}
 	if cmd == "" {
 		cmd = running(p)
@@ -178,12 +202,54 @@ func (h *Host) savedPane(p *pane) SavedPane {
 		cmd = p.lastRun
 	}
 	if cmd == "" && p.pending != "" {
-		cmd = p.pending // restored, not put back at the prompt yet
+		cmd, exact = p.pending, p.exactResume // restored, not put back at the prompt yet
 	}
 	if !forgotten(cmd, forget) {
-		sp.Command = cmd
+		sp.Command, sp.Resume = cmd, exact
 	}
 	return sp
+}
+
+// applyOSC7577 validates and records (or clears) an OSC 7577 resume
+// payload on p. It reports whether the saved resume state changed and
+// whether a live registration was accepted. p.mu is held.
+func (p *pane) applyOSC7577(payload string, now time.Time) (changed, registered bool) {
+	r, disp := parseOSC7577(payload, p.oscToken, now)
+	switch disp {
+	case osc7577Ignore:
+		return false, false
+	case osc7577Reject:
+		if p.resume7577 != nil && p.resume7577.pid == r.PID {
+			p.resume7577 = nil
+			return true, false
+		}
+		return false, false
+	case osc7577Accept:
+		if r.Clear {
+			if p.resume7577 == nil {
+				return false, false
+			}
+			if p.resume7577.pid == r.PID || !procAlive(r.PID) || (p.pty != nil && p.pty.Controls(r.PID)) {
+				p.resume7577 = nil
+				return true, false
+			}
+			return false, false
+		}
+		if p.pty == nil || !p.pty.Controls(r.PID) {
+			return false, false
+		}
+		p.resume7577 = &oscResume{pid: r.PID, argv: r.Argv, cwd: r.CWD}
+		return true, true
+	}
+	return false, false
+}
+
+func procAlive(pid int) bool {
+	if pid <= 0 {
+		return false
+	}
+	err := syscall.Kill(pid, 0)
+	return err == nil || errors.Is(err, syscall.EPERM)
 }
 
 // running is the command the pane's shell runs now, from the PTY's
@@ -352,8 +418,12 @@ func (h *Host) startSession(w *model.Workspace, ss *model.Session, panes map[int
 		}
 		ids[old] = id
 		if p := h.pane(id); p != nil {
+			cmd := sp.Command
+			if !sp.Resume {
+				cmd = h.resume(cmd)
+			}
 			p.mu.Lock()
-			p.title, p.pending, p.restored = sp.Title, h.resume(sp.Command), true
+			p.title, p.pending, p.exactResume, p.restored = sp.Title, cmd, sp.Resume, true
 			p.mu.Unlock()
 		}
 	}
@@ -469,6 +539,7 @@ func (p *pane) prompts(marks []vt.Prompt) (bool, []note) {
 		case vt.CommandEnd:
 			if p.atShell() {
 				p.agent.fg = p.pty.Pid()
+				p.resume7577 = nil
 				if p.endAgent() {
 					p.agent.command = ""
 					agentChanged = true
@@ -485,6 +556,7 @@ func (p *pane) prompts(marks []vt.Prompt) (bool, []note) {
 		case vt.PromptStart:
 			if p.atShell() {
 				p.agent.fg = p.pty.Pid()
+				p.resume7577 = nil
 				if p.endAgent() {
 					p.agent.command = ""
 					agentChanged = true

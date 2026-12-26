@@ -43,15 +43,27 @@ type paneCmd struct {
 	exit    int       // exit status when known
 }
 
+// oscStatusEntry is one active OSC 7501 status record on a pane.
+type oscStatusEntry struct {
+	state agent.State
+	app   string
+	title string
+	msg   string
+	seq   uint64
+}
+
 // paneAgent is a pane's agent and what the host knows of its program.
 type paneAgent struct {
-	title   string // the title the agent reported
-	fg      int    // the foreground process group last seen
-	command string // the command running, "" while the shell waits
-	m       *agent.Manifest
-	t       agent.Tracker
-	cmd     paneCmd
-	timer   *time.Timer // a screen read waiting
+	title    string          // the title the agent reported
+	fg       int             // the foreground process group last seen
+	command  string          // the command running, "" while the shell waits
+	detected *agent.Manifest // the manifest checkProcess matched by process
+	m        *agent.Manifest
+	t        agent.Tracker
+	cmd      paneCmd
+	timer    *time.Timer               // a screen read waiting
+	osc7501  map[string]oscStatusEntry // active OSC 7501 records by id ("" for root)
+	oscSeq   uint64
 }
 
 // follow starts watching the panes' programs; it ends with the host.
@@ -105,14 +117,14 @@ func (p *pane) atShell() bool {
 // endAgent clears a pane's agent once its process has ended. p.mu is held.
 func (p *pane) endAgent() bool {
 	a := &p.agent
-	if a.m == nil && !a.t.Reported {
+	if a.m == nil && !a.t.Reported && len(a.osc7501) == 0 {
 		return false
 	}
 	if a.timer != nil {
 		a.timer.Stop()
 		a.timer = nil
 	}
-	a.m, a.t, a.title, a.cmd = nil, agent.Tracker{}, "", paneCmd{}
+	a.m, a.detected, a.t, a.title, a.cmd, a.osc7501 = nil, nil, agent.Tracker{}, "", paneCmd{}, nil
 	return true
 }
 
@@ -150,6 +162,10 @@ func (h *Host) checkProcess(p *pane) (bool, *note) {
 	if h.Agents != nil {
 		m = h.Agents.Detect(argv, override)
 	}
+	a.detected = m
+	if fg == p.pty.Pid() {
+		p.resume7577 = nil
+	}
 	now := time.Now()
 	switch {
 	case m == nil && a.m == nil && !a.t.Reported:
@@ -175,6 +191,15 @@ func (h *Host) checkProcess(p *pane) (bool, *note) {
 		}
 		return true, nil
 	case a.m == nil || a.m.Type != m.Type:
+		if len(a.osc7501) > 0 {
+			// Upgrade a generic OSC 7501 manifest to the known agent's
+			// icon and colour without losing the state it already reported.
+			if a.m == nil || a.m.Icon == "" {
+				a.m, a.t.Type = m, m.Type
+			}
+			a.cmd = paneCmd{}
+			return true, nil
+		}
 		a.m, a.title, a.cmd = m, "", paneCmd{}
 		a.t = agent.Tracker{Type: m.Type, State: agent.Idle, Since: now}
 		h.readScreenLater(p)
@@ -291,7 +316,7 @@ func shortHome(dir string) string {
 // from now, once for any output until then. p.mu is held.
 func (h *Host) readScreenLater(p *pane) {
 	a := &p.agent
-	if a.m == nil || a.timer != nil || (a.t.Reported && len(a.m.States) == 0) {
+	if a.m == nil || a.timer != nil || len(a.osc7501) > 0 || (a.t.Reported && len(a.m.States) == 0) {
 		return
 	}
 	var timer *time.Timer
@@ -324,7 +349,11 @@ func (h *Host) readScreen(p *pane) (bool, *note) {
 	if a.fg != 0 && a.fg != p.pty.Pid() && p.atShell() {
 		a.fg = p.pty.Pid()
 		a.command = ""
+		p.resume7577 = nil
 		return p.endAgent(), nil
+	}
+	if len(a.osc7501) > 0 {
+		return false, nil
 	}
 	state, ask := a.m.State(p.term.Tail(p.rows))
 	if a.t.Reported && state == "" {
@@ -352,16 +381,214 @@ func (h *Host) readScreen(p *pane) (bool, *note) {
 	return true, nil
 }
 
-// agentNote is the notification for an agent that needs you or is done.
+// agentNote is the notification for an agent that needs you, failed or is done.
 func agentNote(pane int, name string, s agent.State, title, ask string) *note {
 	n := &note{pane: pane, summary: i18n.Tf("%s needs you", name), body: ask}
-	if s == agent.Done {
-		n.summary, n.body = i18n.Tf("%s is done", name), ""
+	switch s {
+	case agent.Done:
+		n.summary, n.body = i18n.Tf("%s is done", name), ask
+	case agent.Error:
+		n.summary, n.body = i18n.Tf("%s failed", name), ask
 	}
 	if n.body == "" {
 		n.body, _ = agent.Title(title)
 	}
 	return n
+}
+
+// scanOSC handles OSC 7501 (Program Status Protocol) and OSC 7577
+// (Program Resume Protocol) sequences in raw PTY output. p.mu is held.
+func (p *pane) scanOSC(b []byte) (publish bool, notes []note, resumeChanged, markUsed bool) {
+	now := time.Now()
+	p.osc.feed(b, func(code int, body string) {
+		switch code {
+		case oscCodeStatus:
+			r, ok := parseOSC7501(body)
+			if !ok {
+				return
+			}
+			ch, n := p.host.applyOSC7501(p, r, now)
+			publish = publish || ch
+			if n != nil {
+				notes = append(notes, *n)
+			}
+		case oscCodeResume:
+			ch, reg := p.applyOSC7577(body, now)
+			resumeChanged = resumeChanged || ch
+			markUsed = markUsed || reg
+		}
+	})
+	return publish, notes, resumeChanged, markUsed
+}
+
+// applyOSC7501 applies one validated OSC 7501 report to p. p.mu is held.
+func (h *Host) applyOSC7501(p *pane, r osc7501Report, now time.Time) (bool, *note) {
+	if r.Query {
+		if !p.exited {
+			select {
+			case p.answers <- osc7501QueryReply:
+			default:
+			}
+		}
+		return false, nil
+	}
+	a := &p.agent
+	if r.Clear {
+		if len(a.osc7501) == 0 {
+			if r.ID == "" && a.t.Reported {
+				if a.detected != nil && !p.atShell() {
+					a.m, a.title = a.detected, ""
+					a.t = agent.Tracker{Type: a.detected.Type, State: agent.Idle, Since: now}
+					return true, nil
+				}
+				return p.endAgent(), nil
+			}
+			return false, nil
+		}
+		if r.ID == "" {
+			clear(a.osc7501)
+		} else {
+			delete(a.osc7501, r.ID)
+			pre := r.ID + "/"
+			for k := range a.osc7501 {
+				if strings.HasPrefix(k, pre) {
+					delete(a.osc7501, k)
+				}
+			}
+		}
+		if len(a.osc7501) == 0 {
+			if a.detected != nil && !p.atShell() {
+				a.m, a.title = a.detected, ""
+				a.t = agent.Tracker{Type: a.detected.Type, State: agent.Idle, Since: now}
+				return true, nil
+			}
+			return p.endAgent(), nil
+		}
+	} else {
+		if a.osc7501 == nil {
+			a.osc7501 = map[string]oscStatusEntry{}
+		}
+		a.oscSeq++
+		a.osc7501[r.ID] = oscStatusEntry{
+			state: r.State,
+			app:   r.App,
+			title: r.Title,
+			msg:   r.Msg,
+			seq:   a.oscSeq,
+		}
+	}
+
+	// Roll up active records: blocked > error > working > done > idle,
+	// breaking ties in favour of the latest update.
+	var best oscStatusEntry
+	for _, e := range a.osc7501 {
+		if oscStatePriority(e.state) > oscStatePriority(best.state) ||
+			(oscStatePriority(e.state) == oscStatePriority(best.state) && e.seq > best.seq) {
+			best = e
+		}
+	}
+	root := a.osc7501[""]
+	app := cmp.Or(root.app, best.app)
+	title := cmp.Or(root.title, best.title)
+	var appSeq, titleSeq uint64
+	for _, e := range a.osc7501 {
+		if app == "" && e.app != "" && e.seq > appSeq {
+			app, appSeq = e.app, e.seq
+		}
+		if title == "" && e.title != "" && e.seq > titleSeq {
+			title, titleSeq = e.title, e.seq
+		}
+	}
+
+	mf := h.manifestForOSC(p, app)
+	changed := a.m == nil || a.m.Type != mf.Type || a.m.Name != mf.Name
+	if a.m == nil || a.m.Type != mf.Type {
+		a.t = agent.Tracker{Type: mf.Type, State: agent.Idle, Since: now, Reported: true}
+	}
+	a.m = mf
+	a.t.Reported = true
+	a.cmd = paneCmd{}
+	if a.timer != nil {
+		a.timer.Stop()
+		a.timer = nil
+	}
+	if a.title != title {
+		a.title = title
+		changed = true
+	}
+	before := a.t.State
+	if a.t.Set(best.state, best.msg, now) {
+		changed = true
+	}
+	var n *note
+	if a.t.State != before && (a.t.State == agent.Blocked || a.t.State == agent.Done || a.t.State == agent.Error) && !h.looking(p.id) {
+		n = agentNote(p.id, a.m.Name, a.t.State, cmp.Or(a.title, p.title), best.msg)
+	}
+	return changed, n
+}
+
+func oscStatePriority(s agent.State) int {
+	switch s {
+	case agent.Blocked:
+		return 5
+	case agent.Error:
+		return 4
+	case agent.Working:
+		return 3
+	case agent.Done:
+		return 2
+	case agent.Idle:
+		return 1
+	}
+	return 0
+}
+
+// manifestForOSC resolves the manifest for an OSC 7501 report on p. p.mu is held.
+func (h *Host) manifestForOSC(p *pane, app string) *agent.Manifest {
+	if app != "" {
+		if h.Agents != nil {
+			if m := h.Agents.ByApp(app); m != nil {
+				return m
+			}
+		}
+		return &agent.Manifest{Type: app, Name: app}
+	}
+	if p.agent.detected != nil {
+		return p.agent.detected
+	}
+	if p.pty != nil && !p.exited {
+		if fg, err := p.pty.Foreground(); err == nil && fg > 0 && fg != p.pty.Pid() {
+			argv := procArgs(fg)
+			override := procEnv(fg, "INUA_TERM_AGENT")
+			if h.Agents != nil {
+				if m := h.Agents.Detect(argv, override); m != nil {
+					p.agent.detected = m
+					return m
+				}
+			}
+			if len(argv) > 0 {
+				name := filepath.Base(argv[0])
+				if name != "" {
+					return &agent.Manifest{Type: name, Name: name}
+				}
+			}
+		}
+	}
+	if p.agent.m != nil {
+		return p.agent.m
+	}
+	if fields := strings.Fields(p.lastRun); len(fields) > 0 {
+		if h.Agents != nil {
+			if m := h.Agents.Detect(fields, ""); m != nil {
+				return m
+			}
+		}
+		name := filepath.Base(fields[0])
+		if name != "" {
+			return &agent.Manifest{Type: name, Name: name}
+		}
+	}
+	return &agent.Manifest{Type: "program", Name: i18n.T("Command")}
 }
 
 // programNotes takes the notifications a pane's program sent (OSC 9,
@@ -433,9 +660,9 @@ func (h *Host) report(m Message, from int) error {
 	}
 	s := agent.State(m.AgentState)
 	switch s {
-	case agent.Working, agent.Blocked, agent.Done, agent.Idle, "":
+	case agent.Working, agent.Blocked, agent.Done, agent.Error, agent.Idle, "":
 	default:
-		return fmt.Errorf("state %q: want working, blocked, done or idle", s)
+		return fmt.Errorf("state %q: want working, blocked, done, error or idle", s)
 	}
 	p.mu.Lock()
 	a := &p.agent
@@ -463,11 +690,11 @@ func (h *Host) report(m Message, from int) error {
 			a.t.Set(agent.Working, "", time.Now()) // done is the end of a turn
 		}
 		a.t.Set(s, m.Summary, time.Now())
-		if a.t.State != before && (a.t.State == agent.Blocked || a.t.State == agent.Done) && !h.looking(p.id) {
+		if a.t.State != before && (a.t.State == agent.Blocked || a.t.State == agent.Done || a.t.State == agent.Error) && !h.looking(p.id) {
 			n = agentNote(p.id, a.m.Name, a.t.State, p.title, m.Summary)
 			if a.title != "" {
 				n.body = a.title
-				if a.t.State == agent.Blocked && m.Summary != "" {
+				if (a.t.State == agent.Blocked || a.t.State == agent.Error) && m.Summary != "" {
 					n.body = m.Summary
 				}
 			}

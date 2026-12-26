@@ -461,9 +461,11 @@ func (c *columns) setPaneRow(a *App, r *paneRowWidgets, id int, current bool) {
 	a.brand(r.icon, info)
 	r.title.SetText(paneTitle(info))
 	paint(r.mark, r.state, lookOf(info))
-	// An agent waiting for you: what it asks, in the state's place.
-	asks := agent.State(info.State) == agent.Blocked && info.Ask != ""
-	classIf(&r.button.Widget, "blocked", asks)
+	// An agent waiting for you or failed with a message: what it says, in
+	// the state's place.
+	st := agent.State(info.State)
+	asks := (st == agent.Blocked || st == agent.Error) && info.Ask != ""
+	classIf(&r.button.Widget, "blocked", st == agent.Blocked && info.Ask != "")
 	classIf(&r.state.Widget, "term-ask", asks)
 	r.state.SetHexpand(asks)
 	if asks {

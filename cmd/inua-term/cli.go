@@ -22,7 +22,7 @@ import (
 // passes; outside inua-term it does nothing, so a hook never fails.
 func report(args []string) int {
 	fs := flag.NewFlagSet("report", flag.ExitOnError)
-	state := fs.String("state", "", "working, blocked, done or idle")
+	state := fs.String("state", "", "working, blocked, done, error or idle")
 	title := fs.String("title", "", "what the agent works on")
 	summary := fs.String("summary", "", "what it asks, or did")
 	kind := fs.String("agent", os.Getenv("INUA_TERM_AGENT"), "the agent's type (claude, codex…)")

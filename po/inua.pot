@@ -1853,7 +1853,7 @@ msgstr ""
 
 #: internal/asker/asker.go:142
 #: internal/asker/asker.go:146
-#: internal/term/web/strings.go:73
+#: internal/term/web/strings.go:74
 msgid "No"
 msgstr ""
 
@@ -2904,7 +2904,7 @@ msgid "Opens folders"
 msgstr ""
 
 #: internal/desktop/defaults.go:39
-#: internal/term/web/strings.go:102
+#: internal/term/web/strings.go:103
 #: internal/termui/app.go:117
 #: internal/termui/app.go:153
 #: internal/termui/app.go:360
@@ -2982,7 +2982,7 @@ msgid "Disk Usage"
 msgstr ""
 
 #: internal/diskui/details.go:47
-#: internal/term/web/strings.go:99
+#: internal/term/web/strings.go:100
 #: internal/termui/prefs.go:146
 #: internal/viewerui/app.go:848
 #: internal/viewerui/app.go:866
@@ -3536,7 +3536,7 @@ msgstr[1] ""
 #: internal/filesui/cards.go:373
 #: internal/filesui/cards.go:775
 #: internal/filesui/renamemany.go:38
-#: internal/term/web/strings.go:90
+#: internal/term/web/strings.go:91
 #: internal/termui/keys.go:423
 msgid "Rename"
 msgstr ""
@@ -3995,7 +3995,7 @@ msgstr ""
 #: internal/filesui/details.go:51
 #: internal/lightui/sysmon.go:793
 #: internal/mailui/window.go:251
-#: internal/term/web/strings.go:53
+#: internal/term/web/strings.go:54
 msgid "FILES"
 msgstr ""
 
@@ -4371,7 +4371,7 @@ msgid "Tidy with AI…"
 msgstr ""
 
 #: internal/filesui/pathbar.go:165
-#: internal/term/host/sessions.go:278
+#: internal/term/host/sessions.go:288
 msgid "%s is not a folder."
 msgstr ""
 
@@ -8255,7 +8255,7 @@ msgid "The game could not open to the network: %v"
 msgstr ""
 
 #: internal/gamesui/fortune_host.go:143
-#: internal/term/web/strings.go:59
+#: internal/term/web/strings.go:60
 msgid "Host"
 msgstr ""
 
@@ -8767,7 +8767,7 @@ msgstr ""
 #: internal/shell/commands.go:33
 #: internal/shell/dock.go:311
 #: internal/term/settings/settings.go:126
-#: internal/term/web/strings.go:97
+#: internal/term/web/strings.go:98
 #: internal/termui/headmenu.go:110
 #: internal/ui/systemmenu.go:80
 #: ui/control.ui:58
@@ -9040,7 +9040,7 @@ msgid "Enter a valid expression."
 msgstr ""
 
 #: internal/lightui/calculator.go:414
-#: internal/term/web/strings.go:95
+#: internal/term/web/strings.go:96
 msgid "Select all"
 msgstr ""
 
@@ -9827,7 +9827,7 @@ msgstr ""
 
 #: internal/lightui/pass.go:894
 #: internal/lightui/pass.go:898
-#: internal/term/web/strings.go:66
+#: internal/term/web/strings.go:67
 msgid "Move"
 msgstr ""
 
@@ -10389,7 +10389,8 @@ msgid "Peak"
 msgstr ""
 
 #: internal/lightui/sysmon.go:794
-#: internal/term/host/agents.go:266
+#: internal/term/host/agents.go:291
+#: internal/term/host/agents.go:591
 msgid "Command"
 msgstr ""
 
@@ -11171,7 +11172,7 @@ msgid "Unknown building block %q"
 msgstr ""
 
 #: internal/lightui/workshop.go:988
-#: internal/term/web/strings.go:82
+#: internal/term/web/strings.go:83
 #: internal/ui/askpass.go:303
 #: internal/ui/settings_card.go:624
 msgid "OK"
@@ -11180,7 +11181,7 @@ msgstr ""
 #: internal/lightui/workshop_blocks.go:442
 #: internal/mailui/settings.go:612
 #: internal/mailui/welcome.go:823
-#: internal/term/web/strings.go:94
+#: internal/term/web/strings.go:95
 #: internal/ui/settings_ai.go:530
 #: internal/ui/settings_securitykeys.go:318
 #: ui/clock.ui:252
@@ -11582,7 +11583,7 @@ msgid "Show AI's suggestion again"
 msgstr ""
 
 #: internal/mailui/compose_ai.go:227
-#: internal/term/web/strings.go:124
+#: internal/term/web/strings.go:125
 msgid "Yours"
 msgstr ""
 
@@ -12263,7 +12264,7 @@ msgid "Off: a conversation stays unread until you mark it (U)."
 msgstr ""
 
 #: internal/mailui/settings.go:475
-#: internal/term/web/strings.go:104
+#: internal/term/web/strings.go:105
 #: ui/settings.ui:273
 msgid "Text size"
 msgstr ""
@@ -13318,7 +13319,7 @@ msgstr ""
 
 #: internal/shell/card.go:195
 #: internal/shell/cardterm.go:142
-#: internal/term/web/strings.go:109
+#: internal/term/web/strings.go:110
 msgid "Theme"
 msgstr ""
 
@@ -13535,7 +13536,7 @@ msgid "Go to Workspace %s"
 msgstr ""
 
 #: internal/shell/commands.go:74
-#: internal/term/web/strings.go:122
+#: internal/term/web/strings.go:123
 msgid "Workspace"
 msgstr ""
 
@@ -13731,7 +13732,7 @@ msgid "Copy Address"
 msgstr ""
 
 #: internal/shell/notify.go:16
-#: internal/term/web/strings.go:126
+#: internal/term/web/strings.go:127
 msgid "now"
 msgstr ""
 
@@ -13890,17 +13891,21 @@ msgstr ""
 msgid "Not connected: %s"
 msgstr ""
 
-#: internal/term/host/agents.go:268
-#: internal/term/host/agents.go:359
+#: internal/term/host/agents.go:293
+#: internal/term/host/agents.go:389
 msgid "%s is done"
 msgstr ""
 
-#: internal/term/host/agents.go:270
+#: internal/term/host/agents.go:295
 msgid "%s failed (exit %d)"
 msgstr ""
 
-#: internal/term/host/agents.go:357
+#: internal/term/host/agents.go:386
 msgid "%s needs you"
+msgstr ""
+
+#: internal/term/host/agents.go:391
+msgid "%s failed"
 msgstr ""
 
 #: internal/term/host/secrets.go:40
@@ -13915,11 +13920,11 @@ msgstr ""
 msgid "inua-keyring asks for your passphrase, for %s"
 msgstr ""
 
-#: internal/term/host/sessions.go:275
+#: internal/term/host/sessions.go:285
 msgid "No folder given."
 msgstr ""
 
-#: internal/term/host/sessions.go:330
+#: internal/term/host/sessions.go:340
 #: ui/connect.ui:851
 msgid "Commands"
 msgstr ""
@@ -13973,7 +13978,7 @@ msgid "New session in this workspace"
 msgstr ""
 
 #: internal/term/settings/settings.go:104
-#: internal/term/web/strings.go:71
+#: internal/term/web/strings.go:72
 #: internal/termui/columns.go:178
 #: internal/ui/overview.go:815
 msgid "New workspace"
@@ -14044,7 +14049,7 @@ msgid "Copy mode"
 msgstr ""
 
 #: internal/term/settings/settings.go:123
-#: internal/term/web/strings.go:91
+#: internal/term/web/strings.go:92
 #: internal/termui/keys.go:395
 msgid "Rename the session"
 msgstr ""
@@ -14114,7 +14119,7 @@ msgid "Add a snippet"
 msgstr ""
 
 #: internal/term/web/strings.go:20
-#: internal/termui/agents.go:308
+#: internal/termui/agents.go:314
 msgid "Agents"
 msgstr ""
 
@@ -14178,7 +14183,7 @@ msgid "Cursor blinks"
 msgstr ""
 
 #: internal/term/web/strings.go:42
-#: internal/termui/agents.go:52
+#: internal/termui/agents.go:54
 msgid "DONE"
 msgstr ""
 
@@ -14200,279 +14205,284 @@ msgid "Drawn by the graphics chip: the fast way."
 msgstr ""
 
 #: internal/term/web/strings.go:48
-#: internal/termui/agents.go:37
-#: internal/termui/agents.go:39
-#: internal/termui/agents.go:50
-msgid "EXITED %d"
+#: internal/termui/agents.go:49
+msgid "ERROR"
 msgstr ""
 
 #: internal/term/web/strings.go:49
-msgid "Encryption"
+#: internal/termui/agents.go:37
+#: internal/termui/agents.go:39
+#: internal/termui/agents.go:52
+msgid "EXITED %d"
 msgstr ""
 
 #: internal/term/web/strings.go:50
-msgid "Esc, Tab, Ctrl, the arrows and the rest a touch keyboard lacks."
+msgid "Encryption"
 msgstr ""
 
 #: internal/term/web/strings.go:51
-msgid "Everything from this pane since it opened here."
+msgid "Esc, Tab, Ctrl, the arrows and the rest a touch keyboard lacks."
 msgstr ""
 
 #: internal/term/web/strings.go:52
+msgid "Everything from this pane since it opened here."
+msgstr ""
+
+#: internal/term/web/strings.go:53
 msgid "Explain it first, before you change anything."
 msgstr ""
 
-#: internal/term/web/strings.go:54
+#: internal/term/web/strings.go:55
 msgid "First load"
 msgstr ""
 
-#: internal/term/web/strings.go:55
+#: internal/term/web/strings.go:56
 #: internal/termui/prefs.go:142
 msgid "Font"
 msgstr ""
 
-#: internal/term/web/strings.go:56
+#: internal/term/web/strings.go:57
 msgid "Function"
 msgstr ""
 
-#: internal/term/web/strings.go:57
+#: internal/term/web/strings.go:58
 msgid "Go"
 msgstr ""
 
-#: internal/term/web/strings.go:58
+#: internal/term/web/strings.go:59
 msgid "Go to a folder or a file"
 msgstr ""
 
-#: internal/term/web/strings.go:60
-#: internal/termui/agents.go:54
+#: internal/term/web/strings.go:61
+#: internal/termui/agents.go:56
 msgid "IDLE"
 msgstr ""
 
-#: internal/term/web/strings.go:61
+#: internal/term/web/strings.go:62
 msgid "INFO"
 msgstr ""
 
-#: internal/term/web/strings.go:62
+#: internal/term/web/strings.go:63
 #: internal/termui/prefs.go:206
 #: ui/gpg.ui:1145
 msgid "KEYS"
 msgstr ""
 
-#: internal/term/web/strings.go:63
+#: internal/term/web/strings.go:64
 msgid "Key panel"
 msgstr ""
 
-#: internal/term/web/strings.go:64
+#: internal/term/web/strings.go:65
 #: internal/ui/systemmenu.go:36
 #: ui/settings.ui:6980
 msgid "Keyboard"
 msgstr ""
 
-#: internal/term/web/strings.go:65
+#: internal/term/web/strings.go:66
 msgid "Keys above the keyboard"
 msgstr ""
 
-#: internal/term/web/strings.go:67
+#: internal/term/web/strings.go:68
 #: internal/termui/agents.go:47
 msgid "NEEDS YOU"
 msgstr ""
 
-#: internal/term/web/strings.go:68
+#: internal/term/web/strings.go:69
 msgid "New pane"
 msgstr ""
 
-#: internal/term/web/strings.go:69
+#: internal/term/web/strings.go:70
 #: internal/termui/columns.go:179
 #: ui/term.ui:208
 msgid "New session"
 msgstr ""
 
-#: internal/term/web/strings.go:70
+#: internal/term/web/strings.go:71
 msgid "New snippet"
 msgstr ""
 
-#: internal/term/web/strings.go:72
+#: internal/term/web/strings.go:73
 msgid "New workspace, in the folder"
 msgstr ""
 
-#: internal/term/web/strings.go:74
+#: internal/term/web/strings.go:75
 msgid "No agent is running."
 msgstr ""
 
-#: internal/term/web/strings.go:75
+#: internal/term/web/strings.go:76
 msgid "No pane is open. Choose one in Agents or Workspaces."
 msgstr ""
 
-#: internal/term/web/strings.go:76
+#: internal/term/web/strings.go:77
 msgid "Not copied"
 msgstr ""
 
-#: internal/term/web/strings.go:77
+#: internal/term/web/strings.go:78
 msgid "Not encrypted, unless over Tailscale or a VPN."
 msgstr ""
 
-#: internal/term/web/strings.go:78
+#: internal/term/web/strings.go:79
 msgid "Nothing at %s"
 msgstr ""
 
-#: internal/term/web/strings.go:79
+#: internal/term/web/strings.go:80
 msgid "Nothing here"
 msgstr ""
 
-#: internal/term/web/strings.go:80
+#: internal/term/web/strings.go:81
 msgid "OFFLINE"
 msgstr ""
 
-#: internal/term/web/strings.go:81
+#: internal/term/web/strings.go:82
 msgid "OFFLINE · RECONNECTING"
 msgstr ""
 
-#: internal/term/web/strings.go:83
+#: internal/term/web/strings.go:84
 msgid "Overview"
 msgstr ""
 
-#: internal/term/web/strings.go:84
+#: internal/term/web/strings.go:85
 msgid "PLAIN"
 msgstr ""
 
-#: internal/term/web/strings.go:85
+#: internal/term/web/strings.go:86
 msgid "PLAIN HTTP"
 msgstr ""
 
-#: internal/term/web/strings.go:86
+#: internal/term/web/strings.go:87
 msgid "Panes are fitted to this screen at this size; pinching changes it too."
 msgstr ""
 
-#: internal/term/web/strings.go:87
+#: internal/term/web/strings.go:88
 msgid "Pinch, or Settings in Overview, to change it."
 msgstr ""
 
-#: internal/term/web/strings.go:88
+#: internal/term/web/strings.go:89
 #: internal/termui/agents.go:41
 msgid "RESTORED"
 msgstr ""
 
-#: internal/term/web/strings.go:89
+#: internal/term/web/strings.go:90
 msgid "Received"
 msgstr ""
 
-#: internal/term/web/strings.go:92
+#: internal/term/web/strings.go:93
 msgid "Round trip"
 msgstr ""
 
-#: internal/term/web/strings.go:93
+#: internal/term/web/strings.go:94
 msgid "SNIPPETS"
 msgstr ""
 
-#: internal/term/web/strings.go:96
+#: internal/term/web/strings.go:97
 msgid "Session %d"
 msgstr ""
 
-#: internal/term/web/strings.go:98
+#: internal/term/web/strings.go:99
 #: internal/termui/menubar.go:30
 #: internal/termui/prefs.go:181
 msgid "Shell"
 msgstr ""
 
-#: internal/term/web/strings.go:100
+#: internal/term/web/strings.go:101
 msgid "Sure, please do it."
 msgstr ""
 
-#: internal/term/web/strings.go:101
+#: internal/term/web/strings.go:102
 msgid "Symbols"
 msgstr ""
 
-#: internal/term/web/strings.go:103
+#: internal/term/web/strings.go:104
 #: internal/termui/guide.go:86
 #: internal/termui/prefs.go:130
 msgid "Terminal colours"
 msgstr ""
 
-#: internal/term/web/strings.go:105
+#: internal/term/web/strings.go:106
 msgid "The pane's recent output as it came, and how long it took to arrive and draw."
 msgstr ""
 
-#: internal/term/web/strings.go:106
+#: internal/term/web/strings.go:107
 msgid "The pane's screen and history as the computer has them, and how long they took to arrive and draw."
 msgstr ""
 
-#: internal/term/web/strings.go:107
+#: internal/term/web/strings.go:108
 msgid "The theme's"
 msgstr ""
 
-#: internal/term/web/strings.go:108
+#: internal/term/web/strings.go:109
 msgid "The window theme's ground and text"
 msgstr ""
 
-#: internal/term/web/strings.go:110
+#: internal/term/web/strings.go:111
 msgid "This connection may not be encrypted."
 msgstr ""
 
-#: internal/term/web/strings.go:111
+#: internal/term/web/strings.go:112
 msgid "This device"
 msgstr ""
 
-#: internal/term/web/strings.go:112
+#: internal/term/web/strings.go:113
 msgid "To the bottom"
 msgstr ""
 
-#: internal/term/web/strings.go:113
+#: internal/term/web/strings.go:114
 msgid "UNDERLINE"
 msgstr ""
 
-#: internal/term/web/strings.go:114
+#: internal/term/web/strings.go:115
 msgid "Up a folder"
 msgstr ""
 
-#: internal/term/web/strings.go:115
+#: internal/term/web/strings.go:116
 msgid "Up to 100 MB each, kept on the computer until you log out. Their paths are typed in the pane."
 msgstr ""
 
-#: internal/term/web/strings.go:116
+#: internal/term/web/strings.go:117
 msgid "Upload files"
 msgstr ""
 
-#: internal/term/web/strings.go:117
+#: internal/term/web/strings.go:118
 msgid "Uploading %s (%d of %d)…"
 msgstr ""
 
-#: internal/term/web/strings.go:118
+#: internal/term/web/strings.go:119
 msgid "Uploading %s…"
 msgstr ""
 
-#: internal/term/web/strings.go:119
+#: internal/term/web/strings.go:120
 msgid "WEBGL"
 msgstr ""
 
-#: internal/term/web/strings.go:120
+#: internal/term/web/strings.go:121
 #: internal/termui/agents.go:45
 msgid "WORKING"
 msgstr ""
 
-#: internal/term/web/strings.go:121
+#: internal/term/web/strings.go:122
 msgid "Wait, let me think."
 msgstr ""
 
-#: internal/term/web/strings.go:123
+#: internal/term/web/strings.go:124
 #: ui/settings.ui:1535
 msgid "Workspaces"
 msgstr ""
 
-#: internal/term/web/strings.go:125
+#: internal/term/web/strings.go:126
 msgid "gpg asks for your passphrase"
 msgstr ""
 
-#: internal/term/web/strings.go:127
+#: internal/term/web/strings.go:128
 #: internal/ui/settings_keyring.go:640
 #: internal/ui/settings_keyring.go:674
 msgid "since %s"
 msgstr ""
 
-#: internal/term/web/strings.go:128
+#: internal/term/web/strings.go:129
 msgid "the theme's"
 msgstr ""
 
-#: internal/term/web/strings.go:129
+#: internal/term/web/strings.go:130
 msgid "the theme's colours"
 msgstr ""
 
@@ -14513,11 +14523,11 @@ msgstr ""
 msgid "Nobody is slacking off."
 msgstr ""
 
-#: internal/termui/agents.go:197
+#: internal/termui/agents.go:203
 msgid "Agents that need you"
 msgstr ""
 
-#: internal/termui/agents.go:315
+#: internal/termui/agents.go:321
 msgid "No agent runs in any workspace."
 msgstr ""
 

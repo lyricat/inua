@@ -215,6 +215,43 @@ func TestTracker(t *testing.T) {
 	if tr.State != Blocked || tr.Ask != "Allow?" {
 		t.Errorf("blocked %+v", tr)
 	}
+	tr.Set(Error, "Build failed", t0.Add(4*time.Minute))
+	if tr.State != Error || tr.Ask != "Build failed" {
+		t.Errorf("error %+v", tr)
+	}
+	if !tr.Seen(t0.Add(5*time.Minute)) || tr.State != Idle || tr.Ask != "" {
+		t.Errorf("error after seen: %+v", tr)
+	}
+}
+
+func TestByApp(t *testing.T) {
+	s := load(t, "")
+	for app, want := range map[string]string{
+		"claude":          "claude",
+		"claude-code":     "claude",
+		"Claude-Code":     "claude",
+		"codex":           "codex",
+		"codex-cli":       "codex",
+		"gemini-cli":      "gemini",
+		"agy":             "agy",
+		"antigravity":     "agy",
+		"antigravity-cli": "agy",
+		"cursor-agent":    "cursor",
+		"copilot-cli":     "copilot",
+		"qwen-code":       "qwen",
+		"mister-morph":    "mistermorph",
+		"morph":           "mistermorph",
+		"terraform":       "",
+		"":                "",
+	} {
+		got := ""
+		if m := s.ByApp(app); m != nil {
+			got = m.Type
+		}
+		if got != want {
+			t.Errorf("ByApp(%q) = %q, want %q", app, got, want)
+		}
+	}
 }
 
 func TestStateOnShortScreen(t *testing.T) {

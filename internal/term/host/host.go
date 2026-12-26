@@ -112,10 +112,14 @@ type pane struct {
 	// lastRun is the command that ran last; pending a restored command
 	// put back at the prompt once the shell takes input; restored is set
 	// until the user types.
-	lastRun  string
-	pending  string
-	restored bool
-	agent    paneAgent
+	lastRun     string
+	pending     string
+	exactResume bool // restored command came from OSC 7577, kept verbatim
+	restored    bool
+	osc         oscScanner
+	oscToken    string     // per-pane OSC7577_TOKEN
+	resume7577  *oscResume // active OSC 7577 registration
+	agent       paneAgent
 }
 
 // want is a size a client asked for, and when: seq orders the asks.
@@ -267,8 +271,8 @@ func (h *Host) serveConn(conn net.Conn) {
 				return
 			}
 			if p := h.pane(id); p != nil {
-				p.pty.Write(b)
 				h.used(id)
+				p.pty.Write(b)
 			}
 		default:
 			return
@@ -506,14 +510,18 @@ func (h *Host) start(argv []string, dir string, env []string, cols, rows, cellW,
 	colors := h.colors
 	h.mu.Unlock()
 	if env == nil {
-		env = os.Environ()
+		env = cleanHostEnv(os.Environ())
 	}
+	tok := newOSC7577Token()
 	env = append(slices.Clip(env), "INUA_TERM_PANE="+strconv.Itoa(id), "INUA_TERM_SOCK="+h.path)
+	if tok != "" {
+		env = append(env, "OSC7577_TOKEN="+tok)
+	}
 	pt, err := pty.Start(argv, dir, env, cols, rows)
 	if err != nil {
 		return 0, err
 	}
-	p := &pane{id: id, host: h, argv: argv, dir: dir, pty: pt, cols: cols, rows: rows, attached: map[*client]bool{}, wants: map[*client]want{}, answers: make(chan []byte, answersLen)}
+	p := &pane{id: id, host: h, argv: argv, dir: dir, pty: pt, cols: cols, rows: rows, oscToken: tok, attached: map[*client]bool{}, wants: map[*client]want{}, answers: make(chan []byte, answersLen)}
 	p.git = readGit(dir)
 	if t, err := vt.New(cols, rows); err == nil {
 		p.term = t
@@ -644,7 +652,11 @@ func (p *pane) output(b []byte, limit int) {
 	for c := range p.attached {
 		c.send(FrameOutput, paneBytes(p.id, b)...)
 	}
+	oscPublish, oscNotes, oscResumeChanged, oscUsed := p.scanOSC(b)
 	if p.term == nil {
+		if oscPublish || len(oscNotes) > 0 || oscResumeChanged || oscUsed {
+			go p.finishOutput(oscPublish, oscResumeChanged, oscUsed, oscNotes)
+		}
 		return
 	}
 	p.term.Write(b)
@@ -656,7 +668,12 @@ func (p *pane) output(b []byte, limit int) {
 	if marks := p.term.Prompts(); marks != nil {
 		publish, cmdNotes = p.prompts(marks)
 		look = slices.ContainsFunc(marks, func(m vt.Prompt) bool { return m.Kind == vt.PromptStart })
+		if p.agent.m == nil {
+			oscNotes = nil // command ended back to the shell in the same chunk
+		}
 	}
+	publish = publish || oscPublish
+	notes := append(oscNotes, cmdNotes...)
 	if ns := p.term.Notifications(); ns != nil {
 		p.host.programNotes(p, ns)
 	}
@@ -683,15 +700,27 @@ func (p *pane) output(b []byte, limit int) {
 	if look {
 		p.lookGit()
 	}
-	if publish || len(cmdNotes) > 0 {
-		go func() {
-			if publish {
-				p.host.publish()
-			}
-			for _, n := range cmdNotes {
-				p.host.notify(n)
-			}
-		}()
+	if publish || len(notes) > 0 || oscResumeChanged || oscUsed {
+		go p.finishOutput(publish, oscResumeChanged, oscUsed, notes)
+	}
+}
+
+func (p *pane) finishOutput(publish, save, markUsed bool, notes []note) {
+	if markUsed {
+		p.host.mu.Lock()
+		if s, _ := p.host.m.PaneSession(p.id); s != nil && !s.Used {
+			s.Used = true
+			publish = true
+		}
+		p.host.mu.Unlock()
+	}
+	if publish {
+		p.host.publish()
+	} else if save {
+		p.host.changed()
+	}
+	for _, n := range notes {
+		p.host.notify(n)
 	}
 }
 

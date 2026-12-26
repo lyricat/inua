@@ -45,6 +45,8 @@ func lookOf(info host.PaneInfo) look {
 		return look{i18n.T("WORKING"), "s-on", true}
 	case agent.Blocked:
 		return look{i18n.T("NEEDS YOU"), "s-warn", true}
+	case agent.Error:
+		return look{i18n.T("ERROR"), "s-danger", true}
 	case agent.Done:
 		if info.Agent == "" && info.Code != 0 {
 			return look{i18n.Tf("EXITED %d", info.Code), "s-danger", true}
@@ -163,11 +165,13 @@ func since(ms int64, now time.Time) string {
 // you, and the look of their square (warn while one waits, the accent
 // while one works, hollow when quiet).
 func (a *App) rollup(panes []int) (blocked int, l look) {
-	working := false
+	working, failed := false, false
 	for _, id := range panes {
 		switch agent.State(a.info[id].State) {
 		case agent.Blocked:
 			blocked++
+		case agent.Error:
+			failed = true
 		case agent.Working:
 			working = true
 		}
@@ -175,6 +179,8 @@ func (a *App) rollup(panes []int) (blocked int, l look) {
 	switch {
 	case blocked > 0:
 		return blocked, look{class: "s-warn", filled: true}
+	case failed:
+		return 0, look{class: "s-danger", filled: true}
 	case working:
 		return 0, look{class: "s-on", filled: true}
 	}
@@ -231,11 +237,11 @@ type agentAt struct {
 }
 
 // nextWaiting shows the next agent that needs you after the focused
-// pane, in any workspace (Ctrl+Shift+J); then the next one done.
-func (a *App) nextWaiting() { a.nextIn(agent.Blocked, agent.Done) }
+// pane, in any workspace (Ctrl+Shift+J); then the next one failed or done.
+func (a *App) nextWaiting() { a.nextIn(agent.Blocked, agent.Error, agent.Done) }
 
-// nextBusy loops through every agent that needs you, is done or is
-// working, one after the other in column 1 and 2's order, from the one
+// nextBusy loops through every agent that needs you, failed, is done or
+// is working, one after the other in column 1 and 2's order, from the one
 // shown (Ctrl+`).
 func (a *App) nextBusy() {
 	all := a.agents()
@@ -243,7 +249,7 @@ func (a *App) nextBusy() {
 	for k := 1; k <= len(all); k++ {
 		x := all[(cur+k+len(all))%len(all)]
 		switch agent.State(a.info[x.pane].State) {
-		case agent.Blocked, agent.Done, agent.Working:
+		case agent.Blocked, agent.Error, agent.Done, agent.Working:
 			a.showPane(x.w.ID, x.s.ID, x.pane)
 			return
 		}

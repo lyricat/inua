@@ -54,7 +54,7 @@ func ShellEnviron(shell string) []string {
 				continue
 			}
 		}
-		if !strings.HasPrefix(e, "INUA_TERM_") && !strings.HasPrefix(e, "SHELL=") {
+		if !strings.HasPrefix(e, "INUA_TERM_") && !strings.HasPrefix(e, "OSC7577_TOKEN=") && !strings.HasPrefix(e, "SHELL=") {
 			env = append(env, e)
 		}
 	}
@@ -65,6 +65,16 @@ func ShellEnviron(shell string) []string {
 		}
 	}
 	return append(append(env, "SHELL="+shell), ShellEnv...)
+}
+
+func cleanHostEnv(in []string) []string {
+	out := make([]string, 0, len(in))
+	for _, e := range in {
+		if !strings.HasPrefix(e, "INUA_TERM_") && !strings.HasPrefix(e, "OSC7577_TOKEN=") {
+			out = append(out, e)
+		}
+	}
+	return out
 }
 
 // executable is the program running, beside which inua's others are.
@@ -119,7 +129,7 @@ func (h *Host) used(pane int) {
 	if p := h.pane(pane); p != nil {
 		p.mu.Lock()
 		if p.restored {
-			p.restored, changed = false, true
+			p.restored, p.exactResume, changed = false, false, true
 		}
 		p.mu.Unlock()
 	}

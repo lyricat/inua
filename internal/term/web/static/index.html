@@ -138,6 +138,7 @@
   .state.s-on { color:var(--accent); } .state.s-warn { color:var(--warn); } .state.s-ok { color:var(--ok); } .state.s-danger { color:var(--danger); }
   .dir { font:11px var(--mono); color:var(--t2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
   .ask { font:11px var(--sans); color:var(--warn); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+  .state.s-danger + .ask { color:var(--danger); }
   .when { font:11px var(--mono); color:var(--t2); flex:none; }
   .ws .title { font-size:15px; }
   .chev { color:var(--t2); }
@@ -637,7 +638,7 @@ function ago(ms) {
   return s < 60 ? T("now") : s < 3600 ? Tf("%dm", Math.floor(s / 60)) : s < 86400 ? Tf("%dh", Math.floor(s / 3600)) : Tf("%dd", Math.floor(s / 86400));
 }
 // The window's words and marks for an agent's or command's state (internal/termui).
-const looks = { working: [T("WORKING"), "s-on"], blocked: [T("NEEDS YOU"), "s-warn"], done: [T("DONE"), "s-ok"], idle: [T("IDLE"), ""] };
+const looks = { working: [T("WORKING"), "s-on"], blocked: [T("NEEDS YOU"), "s-warn"], error: [T("ERROR"), "s-danger"], done: [T("DONE"), "s-ok"], idle: [T("IDLE"), ""] };
 function lookOf(p) {
   if (p.exited) return [Tf("EXITED %d", p.code || 0), p.code ? "s-danger" : ""];
   if (p.restored) return [T("RESTORED"), ""];
@@ -646,6 +647,7 @@ function lookOf(p) {
 }
 function sum(panes) {
   if (panes.some(p => p.state === "blocked")) return "s-warn";
+  if (panes.some(p => p.state === "error")) return "s-danger";
   if (panes.some(p => p.state === "working")) return "s-on";
   return "";
 }
@@ -676,7 +678,7 @@ function paneRow(p, where) {
   t.append(el("div", "title", paneTitle(p)));
   const meta = el("div", "meta");
   if (word) meta.append(el("span", "state " + cls, word));
-  if (p.state === "blocked" && p.ask) meta.append(el("span", "ask", p.ask));
+  if ((p.state === "blocked" || p.state === "error") && p.ask) meta.append(el("span", "ask", p.ask));
   else {
     // Where it is, in the agents' list; a shell's command or folder when
     // its title is not that already. An agent's command is its mark.
@@ -735,7 +737,7 @@ function renderAgents() {
   const agents = [...paneMap.values()].filter(p => p.agent && !p.exited);
   const waiting = agents.filter(p => p.state === "blocked").length;
   if (!agents.length) { box.append(el("div", "empty", T("No agent is running."))); return; }
-  for (const st of ["blocked", "working", "done", "idle"]) {
+  for (const st of ["blocked", "error", "working", "done", "idle"]) {
     const these = agents.filter(p => (p.state || "idle") === st).sort((a, b) => (b.since || 0) - (a.since || 0));
     if (!these.length) continue;
     const [word, cls] = looks[st];
@@ -983,7 +985,7 @@ function renderOver() {
   const count = st => panes.filter(p => p.agent && (p.state || "idle") === st).length;
   box.append(section(T("Agents"), sum(panes)));
   const toAgents = () => { show("agents"); render(); };
-  for (const st of ["blocked", "working", "done", "idle"]) {
+  for (const st of ["blocked", "error", "working", "done", "idle"]) {
     const [word, cls] = looks[st];
     box.append(line(word, String(count(st)), { mark: cls, go: toAgents, mono: true }));
   }

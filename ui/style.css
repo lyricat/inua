@@ -3940,6 +3940,7 @@ window.term .term-badge {
   font-size: 11px;
 }
 window.term .term-ask { color: @warn; letter-spacing: 0; font-size: 11px; }
+window.term .term-ask.s-danger { color: @danger; }
 window.term .term-overview list { background: transparent; }
 window.term .term-overview-row { min-height: 40px; padding: 4px 6px; }
 window.term .term-overview list row {

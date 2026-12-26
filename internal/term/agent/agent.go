@@ -27,6 +27,7 @@ const (
 	Working State = "working" // doing something
 	Blocked State = "blocked" // waiting for you: a permission, a question
 	Done    State = "done"    // finished its turn since you last looked
+	Error   State = "error"   // failed or stopped with an error
 	Idle    State = "idle"    // at its prompt, nothing asked
 	Exited  State = "exited"  // its process ended
 )
@@ -145,6 +146,38 @@ var colorRe = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
 func (s *Set) ByType(t string) *Manifest {
 	for i := range s.list {
 		if s.list[i].Type == t {
+			return &s.list[i]
+		}
+	}
+	return nil
+}
+
+// ByApp is the manifest matching an OSC 7501 app identifier (such as
+// "claude-code", "gemini-cli", "antigravity" or a process name), nil when
+// none of the known agents matches.
+func (s *Set) ByApp(app string) *Manifest {
+	low := strings.ToLower(strings.TrimSpace(app))
+	if low == "" {
+		return nil
+	}
+	if m := s.ByType(low); m != nil {
+		return m
+	}
+	if m := s.byProcess(low); m != nil {
+		return m
+	}
+	trimmed := strings.TrimSuffix(strings.TrimSuffix(low, "-cli"), "-code")
+	if trimmed != low {
+		if m := s.ByType(trimmed); m != nil {
+			return m
+		}
+		if m := s.byProcess(trimmed); m != nil {
+			return m
+		}
+	}
+	for i := range s.list {
+		slug := strings.ToLower(strings.Join(strings.Fields(s.list[i].Name), "-"))
+		if slug == low || strings.TrimSuffix(strings.TrimSuffix(slug, "-cli"), "-code") == trimmed {
 			return &s.list[i]
 		}
 	}
@@ -282,11 +315,11 @@ func (t *Tracker) Set(s State, ask string, now time.Time) bool {
 	return true
 }
 
-// Seen is the user looking at the pane: a done agent is idle again.
+// Seen is the user looking at the pane: a done or errored agent is idle again.
 func (t *Tracker) Seen(now time.Time) bool {
-	if t.State != Done {
+	if t.State != Done && t.State != Error {
 		return false
 	}
-	t.State, t.Since = Idle, now
+	t.State, t.Ask, t.Since = Idle, "", now
 	return true
 }
