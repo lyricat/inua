@@ -33,3 +33,10 @@ Installs: none beyond pinned dependencies (go tooling fetched the go1.26.10 tool
 Tests: `make test` passes (exit 0; python session tests, go vet, go test -race ./...). Standalone check: third_party/go-imap builds alone under 1.26.10; third_party/puregotk alone needs `go mod tidy` first for its go.sum entry (as its INUA.md now notes), same as before this change.
 Not checked: GitHub CI itself (workflows untouched by rule; the go-version-file resolution was verified locally only), and no UI change exists to look at.
 Recovery note: none. One manager scratch copy was written to /tmp/ft124-gomod.bak during verification and removed; listed in `outside`.
+
+## factory · review · 2027-01-01 01:07
+head: e8f848089849ede4a48bef3ad2edd78eef1dfc9c
+verdict: pass
+notes:
+- [P2] go.mod:3: `go 1.26.10` is a minimum, so a local Go 1.27.0-1.27.2 (still vulnerable; fixed from 1.27.3) would still build instead of switching toolchain; CI is unaffected because go-version-file resolves exactly 1.26.10. The `go` line must guarantee >=1.26.10 and, on the 1.27 line, >=1.27.3 for every local build.
+- [P3] docs/design.md:39: still says the program builds with Go 1.24 or later, contradicting go.mod and docs/design.md:91; the stale minimum must be updated to the fixed version.
