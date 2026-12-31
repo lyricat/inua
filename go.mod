@@ -1,6 +1,6 @@
 module github.com/lyricat/inua
 
-go 1.26.0
+go 1.26.10
 
 require codeberg.org/puregotk/puregotk v0.0.0-20261003054014-d92056b0aa41
 

@@ -149,7 +149,7 @@ window and fine to edit by hand (`inua config check`, then
 
 ## Development
 
-Go 1.26 or later.
+Go 1.26.10 or later.
 
 ```sh
 make             # every program into bin/

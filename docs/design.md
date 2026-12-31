@@ -88,7 +88,7 @@ Brightness is set through systemd-logind; no extra package.
 
 | Package | For |
 | --- | --- |
-| `golang-go` | Building (Go ≥ 1.24; 26.04 has 1.26) |
+| `golang-go` | Building (Go ≥ 1.26.10, as `go.mod` asks) |
 | `gcc` | `make test`'s `-race` needs cgo (the build itself is `CGO_ENABLED=0`) |
 | `dbus-daemon` | Private buses in tests (`internal/dbustest`) |
 | `pass`, `gnupg` | `internal/keyring`'s test on the real pass (skipped without them) |
