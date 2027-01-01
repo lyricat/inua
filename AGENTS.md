@@ -14,7 +14,7 @@ inua is a Hyprland desktop shell written in Go and GTK4. Read `README.md` and `d
 
 ## Build and Development Commands
 
-Use Go 1.26 or later; running the UI needs Hyprland, GTK4 and gtk4-layer-shell.
+Use Go 1.26.10 or later (`go.mod` asks for it: the first 1.26 whose crypto/x509 refuses the compromised eMudhra intermediate, CVE-2026-111943); running the UI needs Hyprland, GTK4 and gtk4-layer-shell.
 
 - `make build`: builds the programs with `CGO_ENABLED=0` into `bin/`.
 - `make test`: runs the Python session script tests, `go vet` and the Go tests with the race detector; needs a C compiler.

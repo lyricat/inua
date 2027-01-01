@@ -22,3 +22,14 @@ this copy once go-imap reads such a part itself.
   (`readEnvelopeFields`).
 - inua's regression tests: internal/apps/mail/bodystructure_test.go (the
   bounce's shape, and a message part as servers usually give it).
+
+## go.mod: go 1.26.10
+
+The `go` line is inua's, not upstream's (`go 1.18`). Go before 1.26.10 does not
+refuse certificates from the compromised eMudhra intermediate in
+crypto/x509 (CVE-2026-111943). In inua's build the root go.mod's `go`
+line decides the toolchain, but this copy is a module of its own and can
+be built alone, so it asks for the fixed Go too: an older Go then fetches
+1.26.10 or stops, instead of building with the fault. The code is
+unchanged; go-imap reaches crypto/x509 through crypto/tls.
+Keep the line at inua's root go.mod's or later when taking a new copy.
