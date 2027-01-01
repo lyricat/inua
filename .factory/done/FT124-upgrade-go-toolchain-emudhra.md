@@ -40,3 +40,8 @@ verdict: pass
 notes:
 - [P2] go.mod:3: `go 1.26.10` is a minimum, so a local Go 1.27.0-1.27.2 (still vulnerable; fixed from 1.27.3) would still build instead of switching toolchain; CI is unaffected because go-version-file resolves exactly 1.26.10. The `go` line must guarantee >=1.26.10 and, on the 1.27 line, >=1.27.3 for every local build.
 - [P3] docs/design.md:39: still says the program builds with Go 1.24 or later, contradicting go.mod and docs/design.md:91; the stale minimum must be updated to the fixed version.
+
+## factory · 2027-01-01 09:03
+Merged into `master` at `22d03c71` (merge of `e8f848089849ede4a48bef3ad2edd78eef1dfc9c`). Tagged: `v0.1.50`.
+No linked issue or PR to close.
+Branch `factory/FT124-upgrade-go-toolchain-emudhra` kept (ship actions: merge, tag, push).
